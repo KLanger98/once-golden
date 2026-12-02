@@ -52,8 +52,11 @@
       </span>
     </h1>
 
-    {%- if product.metafields.custom.sub_title != blank -%}
-      <p class="product-page__statement">{{ product.metafields.custom.sub_title.value | newline_to_br }}</p>
+    {%- assign statement = product.metafields.custom.sounds_like.value
+      | default: product.metafields.custom.sub_title.value
+    -%}
+    {%- if statement != blank -%}
+      <p class="product-page__statement">{{ statement | newline_to_br }}</p>
     {%- endif -%}
 
     {%- unless product.has_only_default_variant -%}

@@ -26,7 +26,7 @@
       when 'from'
         assign value = detail_product.metafields.custom.from.value.location.value
       when 'notes'
-        assign value = detail_product.metafields.custom.notes.value
+        assign value = detail_product.metafields.custom.flavour_notes.value | default: detail_product.metafields.custom.notes.value | newline_to_br
       when 'alcohol'
         assign value = detail_product.metafields.custom.alcohol.value
       when 'size'
