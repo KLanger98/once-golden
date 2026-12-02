@@ -7,8 +7,10 @@
   slightly. The shot is multiplied onto the background so light studio
   backdrops drop out and the hover image shows through.
 
-  Badges: "Sold out" when unavailable, otherwise the "Limited badge label"
-  setting when the product's custom.limited metafield is on.
+  Badges: "Sold out" when unavailable, otherwise the product's custom.badge
+  metafield (New, Limited, Staff Pick, Back in Stock). Products without one
+  fall back to the "Limited badge label" setting when the older
+  custom.limited metafield is on.
 
   @param {object} product - The product to render
   @param {boolean} [lazy] - Lazy-load the product image (default: true)
@@ -27,6 +29,8 @@
   assign badge = blank
   if product.available == false
     assign badge = 'content.product_badge_sold_out' | t
+  elsif product.metafields.custom.badge.value != blank
+    assign badge = product.metafields.custom.badge.value
   elsif product.metafields.custom.limited.value == true and settings.product_card_limited_badge != blank
     assign badge = settings.product_card_limited_badge
   endif

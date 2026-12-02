@@ -22,6 +22,7 @@ MF = {
     'producer': 'Producer (product.metafields.custom.producer)',
     'from': 'From (product.metafields.custom.from)',
     'category': 'Category (product.metafields.custom.category)',
+    'badge': 'Badge (product.metafields.custom.badge)',
     'what_is_it': 'What is it (product.metafields.custom.what_is_it)',
 }
 
@@ -30,6 +31,8 @@ CATEGORY_FIXES = {
     'Rum/ Cane Spirit': 'Rum/Cane Spirit',
     'Tequila/ Mezcal': 'Tequila/Mezcal',
 }
+# Allowed values of the custom.badge metafield.
+BADGES = ('New', 'Limited', 'Staff Pick', 'Back in Stock')
 VENDOR_FIXES = {'Nosferatu': 'Nosferatu Distillery'}
 # Entries that already exist in the store under a different handle.
 EXISTING_HANDLES = {'riverland-sa': 'riverland-south-australia'}
@@ -89,6 +92,10 @@ def main(src, out):
                 notes.append(f'row {line}: category blank for "{title}" -> inferred "{category}"')
             region = r['Region + Country']
 
+            badge = r['Badge'] or ('New' if is_new else '')
+            if badge and badge not in BADGES:
+                sys.exit(f'row {line}: badge "{badge}" is not one of {BADGES}')
+
             handle = f'{slug(vendor)}-{slug(title)}'
             if handle in handles:
                 sys.exit(f'duplicate handle {handle} (row {line})')
@@ -105,7 +112,7 @@ def main(src, out):
                 'Body (HTML)': '',
                 'Vendor': vendor,
                 'Type': category,
-                'Tags': 'New' if is_new else '',
+                'Tags': '',
                 'Published': 'FALSE',
                 'Option1 Name': 'Title',
                 'Option1 Value': 'Default Title',
@@ -118,6 +125,7 @@ def main(src, out):
                 'Image Src': '',
                 'Status': 'draft',
                 MF['sounds_like']: r['Sounds like'],
+                MF['badge']: badge,
                 MF['what_is_it']: r['What is it'],
                 MF['alcohol']: fmt_abv(abv) if abv else '',
                 MF['size']: f'{volume}ml' if volume else '',
