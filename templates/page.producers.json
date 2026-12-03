@@ -3,9 +3,14 @@
     "producers": {
       "type": "producers-list",
       "settings": {}
+    },
+    "bouncing_graphic": {
+      "type": "bouncing-graphic",
+      "settings": {}
     }
   },
   "order": [
-    "producers"
+    "producers",
+    "bouncing_graphic"
   ]
 }
