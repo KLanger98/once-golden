@@ -1,0 +1,169 @@
+{% comment %}
+  Producers list: every producer as a large text link, grouped under its
+  initial letter. Each link opens the chosen collection filtered to that
+  producer.
+
+  Producers are the "producers" metaobject entries — the same ones the
+  custom.producer product metafield points at — so a new producer shows up
+  here as soon as its entry exists. The metaobject definition needs
+  Storefronts access switched on, and the producer filter must be enabled in
+  the Search & Discovery app (see snippets/collection-filter.liquid).
+
+  Lives under "Custom modules" in the theme editor's Add section picker.
+{% endcomment %}
+
+{%- liquid
+  assign collection_url = section.settings.collection.url | default: routes.all_products_collection_url
+  assign filter_param = section.settings.filter_param
+-%}
+
+{%- comment -%}
+  Liquid can't sort metaobjects by a field, so each one is flattened to
+  "handle::name::id" and the strings are sorted. Handles are the names in
+  plain lowercase ASCII, which also gives a clean initial for accented names.
+{%- endcomment -%}
+{%- capture entries -%}
+  {%- paginate metaobjects.producers.values by 250 -%}
+    {%- for producer in metaobjects.producers.values -%}
+      {%- assign name = producer.producer.value | default: producer.system.handle -%}
+      {{- producer.system.handle }}::{{ name }}::{{ producer.system.id }}@@
+    {%- endfor -%}
+  {%- endpaginate -%}
+{%- endcapture -%}
+{%- assign entries = entries | split: '@@' | sort_natural -%}
+
+{%- comment -%} The initials in use, in order: one group per letter. {%- endcomment -%}
+{%- capture letters -%}
+  {%- for entry in entries -%}
+    {{- entry | slice: 0 | upcase }},
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign letters = letters | split: ',' | uniq -%}
+
+<div class="producers-list">
+  {%- for letter in letters -%}
+    <section
+      class="producers-list__group"
+      aria-labelledby="Producers-{{ section.id }}-{{ letter }}"
+    >
+      <h2
+        id="Producers-{{ section.id }}-{{ letter }}"
+        class="producers-list__letter"
+      >
+        {{- letter -}}
+      </h2>
+      <ul
+        class="producers-list__names"
+        role="list"
+      >
+        {%- for entry in entries -%}
+          {%- liquid
+            assign parts = entry | split: '::'
+            assign entry_letter = parts[0] | slice: 0 | upcase
+            if entry_letter != letter
+              continue
+            endif
+            assign filter_value = 'gid://shopify/Metaobject/' | append: parts[2] | url_encode
+          -%}
+          <li>
+            <a
+              href="{{ collection_url }}?{{ filter_param }}={{ filter_value }}"
+              class="producers-list__link"
+            >
+              {{- parts[1] | escape -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- else -%}
+    {%- if request.design_mode -%}
+      <p class="producers-list__letter">
+        No producers found. Add entries to the "producers" metaobject and switch on its Storefronts access.
+      </p>
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+
+{% stylesheet %}
+  .producers-list {
+    padding: 24px var(--grid-margin) 80px;
+    font-family: var(--font-stack-heading);
+    font-weight: 700;
+
+    /* Lines up with the header row's 20px inset, and starts 80px below the
+       nav links as in the design (the header itself supplies 20px). */
+    @media screen and (min-width: 750px) {
+      padding: 60px 20px 80px;
+    }
+  }
+
+  .producers-list__letter {
+    margin: 0;
+    font-size: var(--type-size-h3);
+    font-weight: inherit;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+
+    @media screen and (min-width: 750px) {
+      font-size: 2rem;
+    }
+  }
+
+  .producers-list__names {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    /* 72px in the design; scales with the viewport below it so long names
+       wrap as little as possible on small screens. */
+    font-size: clamp(2rem, 9.5vw, var(--type-size-display-mobile));
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    @media screen and (min-width: 750px) {
+      font-size: min(var(--type-size-display), 6.5vw);
+    }
+  }
+
+  .producers-list__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .producers-list__link:hover,
+  .producers-list__link:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.08em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Producers list",
+  "tag": "section",
+  "class": "producers-list-section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Each producer links to this collection, filtered to that producer. Leave empty for all products."
+    },
+    {
+      "type": "text",
+      "id": "filter_param",
+      "label": "Producer filter parameter",
+      "info": "The URL parameter of the producer filter from the Search & Discovery app.",
+      "default": "filter.p.m.custom.producer"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Producers list",
+      "category": "Custom modules"
+    }
+  ]
+}
+{% endschema %}
