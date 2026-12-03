@@ -114,10 +114,10 @@
     "drinks_club": {
       "type": "banner-cta",
       "settings": {
-        "image": "shopify://shop_images/footer_graphic.jpg",
+        "show_button": false,
         "button_label": "DRINKS CLUB",
         "button_link": "",
-        "background_color": "#ff89a9",
+        "background_color": "#FFFFFF",
         "text_color": "#000000"
       }
     }

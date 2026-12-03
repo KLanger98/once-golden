@@ -90,10 +90,10 @@
       "type": "banner-cta",
       "name": "Banner CTA",
       "settings": {
-        "image": "shopify://shop_images/aways_open.jpg",
-        "button_label": "",
+        "show_button": false,
+        "button_label": "DRINKS CLUB",
         "button_link": "/",
-        "background_color": "#ff89a9",
+        "background_color": "#FFFFFF",
         "text_color": "#000000"
       }
     },
