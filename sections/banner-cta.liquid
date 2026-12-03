@@ -1,8 +1,11 @@
 {% comment %}
-  Banner CTA: a full-bleed image banner with an outlined button centred along
-  the bottom edge. The image keeps the design's 1440 × 400 proportions so any
-  lettering baked into it stays whole; on small screens an optional mobile
-  image can take over.
+  Banner CTA: a full-bleed image banner with an optional outlined button
+  centred along the bottom edge. The image keeps the design's 1440 × 400
+  proportions so any lettering baked into it stays whole; on small screens an
+  optional mobile image can take over.
+
+  With no image picked, the "ALWAYS OPEN" lettering
+  (assets/banner-cta-default.svg) stands in.
 
   Lives under "Custom modules" in the theme editor's Add section picker.
 {% endcomment %}
@@ -13,7 +16,7 @@
 -%}
 
 <div
-  class="banner-cta"
+  class="banner-cta{% if image == blank %} banner-cta--default{% endif %}"
   style="
     --banner-cta-background: {{ section.settings.background_color }};
     --banner-cta-text: {{ section.settings.text_color }};
@@ -37,9 +40,18 @@
           widths: '750, 1100, 1500'
       }}
     </picture>
+  {%- else -%}
+    <img
+      class="banner-cta__image banner-cta__image--default"
+      src="{{ 'banner-cta-default.svg' | asset_url }}"
+      width="1357"
+      height="305"
+      alt="Always open"
+      loading="lazy"
+    >
   {%- endif -%}
 
-  {%- if section.settings.button_label != blank -%}
+  {%- if section.settings.show_button and section.settings.button_label != blank -%}
     {%- liquid
       assign tag = 'span'
       if section.settings.button_link != blank
@@ -83,6 +95,34 @@
     object-fit: cover;
   }
 
+  /* The default lettering is cropped tight to its artwork. From 750px it sits
+     where the 1440 × 400 design places it; below that the banner drops its
+     fixed shape and the lettering runs edge to edge. */
+  .banner-cta__image--default {
+    inset: 8.92% auto auto 3.33%;
+    width: 94.21%;
+    height: auto;
+  }
+
+  @media screen and (max-width: 749px) {
+    .banner-cta--default {
+      display: block;
+      aspect-ratio: auto;
+      min-height: 0;
+      padding: 20px 0;
+    }
+
+    .banner-cta--default .banner-cta__image--default {
+      position: static;
+      display: block;
+      width: 100%;
+    }
+
+    .banner-cta--default .banner-cta__button {
+      margin: 20px auto 0;
+    }
+  }
+
   .banner-cta__button {
     position: relative;
     display: flex;
@@ -121,7 +161,7 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image",
-      "info": "Shown at 1440 × 400 proportions."
+      "info": "Shown at 1440 × 400 proportions. Leave empty for the default ALWAYS OPEN lettering."
     },
     {
       "type": "image_picker",
@@ -130,28 +170,37 @@
       "info": "Optional. Used below 750px, where the banner crops to fit a taller shape."
     },
     {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show button",
+      "default": false
+    },
+    {
       "type": "text",
       "id": "button_label",
       "label": "Button label",
-      "default": "DRINKS CLUB"
+      "default": "DRINKS CLUB",
+      "visible_if": "{{ section.settings.show_button }}"
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "visible_if": "{{ section.settings.show_button }}"
     },
     {
       "type": "color",
       "id": "background_color",
       "label": "Background color",
-      "info": "Shown behind the image while it loads, or when there's no image.",
-      "default": "#FF89A9"
+      "info": "Shown behind the image while it loads, and behind the default lettering.",
+      "default": "#FFFFFF"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Button color",
-      "default": "#000000"
+      "default": "#000000",
+      "visible_if": "{{ section.settings.show_button }}"
     }
   ],
   "presets": [
