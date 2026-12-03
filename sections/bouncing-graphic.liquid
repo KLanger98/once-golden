@@ -1,0 +1,396 @@
+{% comment %}
+  Bouncing graphic: a graphic that drifts around the screen and rebounds off
+  its edges, like the old DVD-player logo, while spinning. It floats over the
+  page's other sections without blocking clicks, so the section itself takes
+  up no space — add it anywhere on the page it should appear on.
+
+  The section holds a set of graphics and shows one at a time. With the 3D
+  "Turn" spin, the graphic swaps for the next one each time it turns edge-on
+  (90° from flat), the moment it is too thin to see.
+
+  Graphics come from the section's "Graphic" blocks. With none added, the
+  default set stands in (assets/bouncing-graphic-*.svg).
+
+  With "Blend with the page" on, the graphic is drawn as a white silhouette
+  with mix-blend-mode: difference — the same trick as the site header — so it
+  reads black over the white page and inverts over text and imagery.
+
+  Lives under "Custom modules" in the theme editor's Add section picker.
+{% endcomment %}
+
+{%- liquid
+  # The default set, as name:width:height, each cropped tight to its artwork.
+  assign default_graphics = 'angel:306:460,heart:330:448,world:336:412,faces:344:468,eye:372:348,cowboy:255:455,car:458:477' | split: ','
+
+  assign picked_count = 0
+  for block in section.blocks
+    if block.settings.image != blank
+      assign picked_count = picked_count | plus: 1
+    endif
+  endfor
+-%}
+
+<bouncing-graphic
+  class="bouncing-graphic bouncing-graphic--spin-{{ section.settings.spin }}{% if section.settings.blend %} bouncing-graphic--blend{% endif %}"
+  data-speed="{{ section.settings.speed }}"
+  style="
+    --bouncing-graphic-size: {{ section.settings.size }}vw;
+    --bouncing-graphic-spin-duration: {{ section.settings.spin_duration }}s;
+  "
+  aria-hidden="true"
+>
+  <div
+    class="bouncing-graphic__mover"
+    data-mover
+  >
+    <div
+      class="bouncing-graphic__spinner"
+      data-spinner
+    >
+      {%- comment -%}
+        Every graphic fits the same square: the longer side fills it, so
+        --graphic-width is 100% for landscape artwork and narrower for portrait.
+        All but the first start hidden; the script reveals them in turn.
+      {%- endcomment -%}
+      {%- if picked_count > 0 -%}
+        {%- assign shown = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign image = block.settings.image
+            if image == blank
+              continue
+            endif
+            assign graphic_width = 100
+            if image.height > image.width
+              assign graphic_width = image.width | times: 100.0 | divided_by: image.height | round: 2
+            endif
+            assign shown = shown | plus: 1
+          -%}
+          <img
+            class="bouncing-graphic__image"
+            src="{{ image | image_url: width: 1400 }}"
+            width="{{ image.width }}"
+            height="{{ image.height }}"
+            style="--graphic-width: {{ graphic_width }}%;"
+            alt=""
+            {% if shown > 1 %}
+              hidden
+            {% endif %}
+            {{ block.shopify_attributes }}
+          >
+        {%- endfor -%}
+      {%- else -%}
+        {%- for graphic in default_graphics -%}
+          {%- liquid
+            assign parts = graphic | split: ':'
+            assign width = parts[1] | plus: 0
+            assign height = parts[2] | plus: 0
+            assign graphic_width = 100
+            if height > width
+              assign graphic_width = width | times: 100.0 | divided_by: height | round: 2
+            endif
+          -%}
+          <img
+            class="bouncing-graphic__image"
+            src="{{ 'bouncing-graphic-' | append: parts[0] | append: '.svg' | asset_url }}"
+            width="{{ width }}"
+            height="{{ height }}"
+            style="--graphic-width: {{ graphic_width }}%;"
+            alt=""
+            {% unless forloop.first %}
+              hidden
+            {% endunless %}
+          >
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</bouncing-graphic>
+
+<script>
+  /**
+   * Moves the graphic in a straight line and flips its direction on whichever
+   * axis hits a screen edge. Only the travel is scripted; the spin is a CSS
+   * animation. Edges are tested against the graphic as drawn, spin included,
+   * so the visible artwork is what touches each edge.
+   *
+   * The 3D turn animation runs from one edge-on position to the next and
+   * repeats, so each repeat is the moment to swap in the next graphic.
+   *
+   * Does nothing for shoppers who prefer reduced motion, leaving the first
+   * graphic still at its starting spot.
+   */
+  if (!customElements.get('bouncing-graphic')) {
+    customElements.define(
+      'bouncing-graphic',
+      class BouncingGraphic extends HTMLElement {
+        #frame = 0;
+        #index = 0;
+        #last = 0;
+        #x = 0;
+        #y = 0;
+        #vx = 0;
+        #vy = 0;
+
+        connectedCallback() {
+          this.mover = this.querySelector('[data-mover]');
+          this.spinner = this.querySelector('[data-spinner]');
+          this.images = [...this.querySelectorAll('img')];
+          if (!this.mover || !this.spinner || this.images.length === 0) return;
+
+          // Start a third of the way in, heading down and to the right at a
+          // slightly off-diagonal angle so the path doesn't repeat quickly.
+          const speed = Number(this.dataset.speed) || 140;
+          this.#x = Math.max(0, this.clientWidth - this.mover.offsetWidth) * 0.3;
+          this.#y = Math.max(0, this.clientHeight - this.mover.offsetHeight) * 0.3;
+          this.#vx = speed * 0.74;
+          this.#vy = speed * 0.67;
+          this.#place();
+
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+          if (this.classList.contains('bouncing-graphic--spin-turn')) {
+            this.spinner.addEventListener('animationiteration', this.#next);
+          }
+
+          this.#last = performance.now();
+          this.#frame = requestAnimationFrame(this.#tick);
+        }
+
+        disconnectedCallback() {
+          cancelAnimationFrame(this.#frame);
+          this.spinner?.removeEventListener('animationiteration', this.#next);
+        }
+
+        /** Shows the next graphic in the set, wrapping back to the first. */
+        #next = () => {
+          this.images[this.#index].hidden = true;
+          this.#index = (this.#index + 1) % this.images.length;
+          this.images[this.#index].hidden = false;
+        };
+
+        #place() {
+          this.mover.style.transform = `translate3d(${this.#x}px, ${this.#y}px, 0)`;
+        }
+
+        #tick = (now) => {
+          // Capped so returning to a background tab doesn't fling the graphic.
+          const seconds = Math.min((now - this.#last) / 1000, 0.05);
+          this.#last = now;
+
+          this.#x += this.#vx * seconds;
+          this.#y += this.#vy * seconds;
+          this.#place();
+
+          // Where the graphic is actually drawn right now. Its outline changes
+          // from frame to frame: a 3D turn narrows it, a flat rotation swings
+          // its corners out, and each graphic in the set has its own shape.
+          const drawn = this.images[this.#index].getBoundingClientRect();
+          const width = this.clientWidth;
+          const height = this.clientHeight;
+
+          // Past an edge: head back in, and nudge by the overshoot so the
+          // artwork sits exactly on the edge rather than poking through.
+          if (drawn.left <= 0) {
+            this.#vx = Math.abs(this.#vx);
+            this.#x -= drawn.left;
+          } else if (drawn.right >= width) {
+            this.#vx = -Math.abs(this.#vx);
+            this.#x -= drawn.right - width;
+          }
+          if (drawn.top <= 0) {
+            this.#vy = Math.abs(this.#vy);
+            this.#y -= drawn.top;
+          } else if (drawn.bottom >= height) {
+            this.#vy = -Math.abs(this.#vy);
+            this.#y -= drawn.bottom - height;
+          }
+
+          this.#place();
+          this.#frame = requestAnimationFrame(this.#tick);
+        };
+      }
+    );
+  }
+</script>
+
+{% stylesheet %}
+  /* A screen-sized, click-through stage; the graphic travels inside it. */
+  .bouncing-graphic {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-heightened);
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* A square the graphics are fitted into; each one's longer side fills it. */
+  .bouncing-graphic__mover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(240px, var(--bouncing-graphic-size), 654px);
+    aspect-ratio: 1;
+    perspective: 1200px;
+    will-change: transform;
+  }
+
+  .bouncing-graphic__spinner {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bouncing-graphic__image {
+    grid-area: 1 / 1;
+    display: block;
+    width: var(--graphic-width, 100%);
+    max-width: none;
+    height: auto;
+  }
+
+  .bouncing-graphic__image[hidden] {
+    display: none;
+  }
+
+  /* Blend: a white silhouette differenced against the page reads black on
+     white and white on black. The blend has to sit on the fixed stage, which
+     is the stacking context; on the image it would only mix with the stage. */
+  .bouncing-graphic--blend {
+    mix-blend-mode: difference;
+  }
+
+  .bouncing-graphic--blend .bouncing-graphic__mover {
+    filter: brightness(0) invert(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* One run is half a turn, edge-on to edge-on, and the graphic swaps at
+       each repeat. The negative delay starts it flat, a quarter turn in. */
+    .bouncing-graphic--spin-turn .bouncing-graphic__spinner {
+      animation: bouncing-graphic-turn calc(var(--bouncing-graphic-spin-duration) / 2) linear infinite;
+      animation-delay: calc(var(--bouncing-graphic-spin-duration) / -4);
+    }
+
+    .bouncing-graphic--spin-flat .bouncing-graphic__spinner {
+      animation: bouncing-graphic-flat var(--bouncing-graphic-spin-duration) linear infinite;
+    }
+  }
+
+  /* Turns on its vertical axis, like a sign spinning on a pole. Running
+     -90° to 90° on repeat looks like one continuous turn, but the face
+     coming round is never mirrored. */
+  @keyframes bouncing-graphic-turn {
+    from {
+      transform: rotateY(-90deg);
+    }
+
+    to {
+      transform: rotateY(90deg);
+    }
+  }
+
+  /* Rotates flat on the page, like a wheel. */
+  @keyframes bouncing-graphic-flat {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bouncing graphic",
+  "tag": "section",
+  "class": "bouncing-graphic-section",
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "graphic",
+      "name": "Graphic",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Use a PNG or SVG with a transparent background."
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add Graphic blocks to choose your own images. With none added, the default set of seven is used."
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": "Size",
+      "info": "The graphic's longer side as a share of the screen width, up to 654px.",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "%",
+      "default": 38
+    },
+    {
+      "type": "checkbox",
+      "id": "blend",
+      "label": "Blend with the page",
+      "info": "Draws the graphic as a solid silhouette that inverts over text and images. Best for single-colour graphics.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Travel speed",
+      "info": "Pixels per second.",
+      "min": 40,
+      "max": 400,
+      "step": 20,
+      "unit": "px",
+      "default": 140
+    },
+    {
+      "type": "select",
+      "id": "spin",
+      "label": "Spin",
+      "options": [
+        {
+          "value": "turn",
+          "label": "Turn (3D, swaps graphic each half turn)"
+        },
+        {
+          "value": "flat",
+          "label": "Rotate (flat, like a wheel)"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "turn"
+    },
+    {
+      "type": "range",
+      "id": "spin_duration",
+      "label": "Time per spin",
+      "min": 2,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "default": 8,
+      "visible_if": "{{ section.settings.spin != 'none' }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bouncing graphic",
+      "category": "Custom modules"
+    }
+  ]
+}
+{% endschema %}
