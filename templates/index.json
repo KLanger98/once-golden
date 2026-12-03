@@ -148,7 +148,7 @@
       "type": "banner-cta",
       "name": "Banner CTA",
       "settings": {
-        "image": "shopify://shop_images/footer_graphic.jpg",
+        "image": "shopify://shop_images/ALWAYS_OPEN.jpg",
         "button_label": "DRINKS CLUB",
         "button_link": "/",
         "background_color": "#ff89a9",
