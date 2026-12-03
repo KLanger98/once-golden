@@ -148,8 +148,8 @@
       "type": "banner-cta",
       "name": "Banner CTA",
       "settings": {
-        "image": "shopify://shop_images/ALWAYS_OPEN.jpg",
-        "button_label": "DRINKS CLUB",
+        "image": "shopify://shop_images/aways_open.jpg",
+        "button_label": "",
         "button_link": "/",
         "background_color": "#ff89a9",
         "text_color": "#000000"
