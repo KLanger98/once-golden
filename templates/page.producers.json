@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "producers": {
+      "type": "producers-list",
+      "settings": {}
+    }
+  },
+  "order": [
+    "producers"
+  ]
+}
