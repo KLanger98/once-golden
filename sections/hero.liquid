@@ -114,6 +114,54 @@
   endif
 %}
 
+{% comment %}
+  Default media: the Once Golden banner stands in whenever no image or video
+  has been picked in the theme editor.
+
+  The banner artwork is a flat 16:9 scan, which crops badly at any other shape,
+  so it is rebuilt here from its separated pieces (assets/hero-default-*.webp:
+  figure and stars, one file per wordmark letter, the label) and laid out to
+  suit the hero's shape — see the .hero-default styles below.
+{% endcomment %}
+{% capture default_media %}
+  {%- assign default_letters = 'o,n,c,e,g,o,l,d,e,n' | split: ',' -%}
+  <div
+    class="hero__media hero-default"
+    role="img"
+    aria-label="{{ shop.name | escape }}"
+    data-testid="hero-default-image"
+  >
+    <div class="hero-default__layers">
+      <img
+        class="hero-default__art"
+        src="{{ 'hero-default-art.webp' | asset_url }}"
+        width="2400"
+        height="2111"
+        alt=""
+        fetchpriority="{{ fetch_priority }}"
+      >
+      <div class="hero-default__wordmark">
+        {%- for letter in default_letters -%}
+          <img
+            class="hero-default__letter{% if forloop.index == 5 %} hero-default__letter--word-start{% endif %}"
+            src="{{ 'hero-default-letter-' | append: letter | append: '.webp' | asset_url }}"
+            width="61"
+            height="105"
+            alt=""
+          >
+        {%- endfor -%}
+      </div>
+      <img
+        class="hero-default__label"
+        src="{{ 'hero-default-label.webp' | asset_url }}"
+        width="446"
+        height="1048"
+        alt=""
+      >
+    </div>
+  </div>
+{% endcapture %}
+
 {% capture media_slot_1 %}
   {%- if media_1 == 'image' and media_1_mobile == 'image' -%}
     {%- comment -%} Both desktop and mobile are images. Assume similar images, and this is art direction: use picture element. {%- endcomment -%}
@@ -327,7 +375,7 @@
   {{ media_slot_2 }}
 
   {% if media_count == 0 %}
-    {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__media' }}
+    {{ default_media }}
   {%- endif -%}
 {% endcapture %}
 
@@ -359,7 +407,7 @@
     }}
   {% endif %}
   {% if media_count == 0 %}
-    {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__media' }}
+    {{ default_media }}
   {% endif %}
 {% endcapture %}
 
@@ -443,7 +491,7 @@
             }}
         {% endif %}
         {% if media_count == 0 %}
-          {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__media' }}
+          {{ default_media }}
         {% endif %}
       {% endif %}
     {% endif %}
@@ -548,6 +596,12 @@
   </div>
 </div>
 
+{%- if section.settings.intro_text != blank -%}
+  <div class="hero__intro">
+    <div class="hero__intro-text">{{ section.settings.intro_text }}</div>
+  </div>
+{%- endif -%}
+
 {% stylesheet %}
   .hero-wrapper {
     --hero-height-offset: 0px;
@@ -558,6 +612,13 @@
      With body as the subject, every [open] or [aria-expanded] change in the header restyles the whole page. */
   #header-group:has(> .header-section > #header-component) ~ * .hero-wrapper:first-child {
     --hero-height-offset: var(--header-group-height, 0);
+  }
+
+  /* Once Golden's header (sections/site-header.liquid) is a transparent sticky
+     row, so a first-section hero slides up underneath it. --header-height is
+     written synchronously by that header's inline script, before this paints. */
+  #header-group:has(.site-header) ~ * .hero-wrapper:first-child {
+    margin-block-start: calc(var(--header-height, 0px) * -1);
   }
 
   .hero {
@@ -764,6 +825,126 @@
       }
     }
   }
+
+  /* Default media (see the default_media capture).
+     Everything is sized in container units off the hero itself, so the layout
+     follows the hero's shape rather than the viewport's. Proportions and
+     positions are measured from the original 4096 × 2303 print. */
+  .hero-default {
+    container: hero-default / size;
+
+    /* The print's background ink. */
+    background-color: #312c23;
+  }
+
+  /* Landscape: the print's own arrangement. The wordmark runs through the
+     figure from the left edge to the label, which sits on the right. */
+  .hero-default__layers {
+    --hero-default-margin: var(--grid-margin, 16px);
+    --hero-art-width: min(58cqw, 100cqh);
+    --hero-art-height: calc(var(--hero-art-width) * 2111 / 2400);
+    --hero-art-top: calc(49cqh - var(--hero-art-height) / 2);
+    --hero-art-left: calc(42cqw - var(--hero-art-width) / 2);
+    --hero-letter-height: calc(var(--hero-art-height) * 0.047);
+    --hero-wordmark-y: calc(var(--hero-art-top) + var(--hero-art-height) * 0.544);
+    --hero-label-width: calc(var(--hero-art-height) * 0.2);
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .hero-default__art {
+    position: absolute;
+    top: var(--hero-art-top);
+    left: var(--hero-art-left);
+    width: var(--hero-art-width);
+    max-width: none;
+    height: auto;
+  }
+
+  .hero-default__wordmark {
+    position: absolute;
+    top: var(--hero-wordmark-y);
+    left: var(--hero-default-margin);
+    right: calc(var(--hero-default-margin) * 2 + var(--hero-label-width));
+    display: flex;
+    justify-content: space-between;
+    translate: 0 -50%;
+  }
+
+  .hero-default__letter {
+    width: auto;
+    height: var(--hero-letter-height);
+  }
+
+  /* Wider gap between ONCE and GOLDEN. */
+  .hero-default__letter--word-start {
+    margin-inline-start: 4.6%;
+  }
+
+  .hero-default__label {
+    position: absolute;
+    top: calc(var(--hero-wordmark-y) - var(--hero-letter-height) / 2);
+    right: var(--hero-default-margin);
+    width: var(--hero-label-width);
+    height: auto;
+  }
+
+  /* Portrait: the figure is centred and enlarged (the outer stars overhang
+     the edges), the wordmark spans the full width, and the label drops to the
+     bottom corner. */
+  @container hero-default (max-aspect-ratio: 1 / 1) {
+    .hero-default__layers {
+      /* Capped by height so shorter screens keep room for the label. */
+      --hero-art-width: min(112cqw, 68cqh);
+      --hero-art-top: calc(46cqh - var(--hero-art-height) / 2);
+      --hero-art-left: calc(50cqw - var(--hero-art-width) * 0.57);
+      --hero-label-width: min(20cqw, 12cqh);
+    }
+
+    .hero-default__wordmark {
+      right: var(--hero-default-margin);
+    }
+
+    .hero-default__label {
+      top: auto;
+      bottom: 24px;
+    }
+  }
+
+  /* Intro: a large statement paragraph sitting directly under the media. */
+  .hero__intro {
+    padding: 20px var(--grid-margin, 20px) 48px;
+
+    /* Lines up with the header row's 20px inset. */
+    @media screen and (min-width: 750px) {
+      padding-inline: 20px;
+      padding-block-end: 80px;
+    }
+  }
+
+  .hero__intro-text {
+    /* 1300px of the 1440px design width. */
+    max-width: 1300px;
+    font-family: var(--font-stack-heading);
+    font-size: var(--type-size-h3);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+
+    @media screen and (min-width: 750px) {
+      font-size: 2rem;
+    }
+
+    > * {
+      margin: 0;
+    }
+
+    > * + * {
+      margin-block-start: 1em;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -948,6 +1129,16 @@
       "id": "video_2_mobile",
       "label": "t:settings.video",
       "visible_if": "{{ section.settings.custom_mobile_media and section.settings.media_type_2_mobile == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Intro"
+    },
+    {
+      "type": "richtext",
+      "id": "intro_text",
+      "label": "Intro text",
+      "info": "Optional. Large paragraph shown directly under the hero media."
     },
     {
       "type": "header",
