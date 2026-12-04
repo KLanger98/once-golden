@@ -83,11 +83,10 @@
       </ul>
     </div>
   {% else %}
-    <h4 class="predictive-search-results__title">
-      {{ title }}
-    </h4>
+    {%- comment -%} No visible heading; the list is named for screen readers. {%- endcomment -%}
     <ul
       class="predictive-search-results__list predictive-search-results__wrapper-products list-unstyled"
+      aria-label="{{ title | escape }}"
     >
       {% liquid
         assign limit = limit | default: 8

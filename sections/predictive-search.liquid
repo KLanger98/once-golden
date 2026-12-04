@@ -1,6 +1,5 @@
 
 
-{% render 'pills-styles' %}
 {% render 'predictive-search-styles' %}
 
 {%- if predictive_search.performed or search.performed -%}
@@ -32,38 +31,13 @@
       >
         {%- if predictive_search.performed and search_results_count > 0 -%}
           {{ 'accessibility.search_results_count' | t: count: search_results_count, query: predictive_search.terms }}
-        {%- elsif predictive_search.performed and predictive_search.resources.queries.size > 0 -%}
-          {{- 'accessibility.search_suggestions_available' | t: query: predictive_search.terms -}}
         {%- elsif predictive_search.performed -%}
           {{ 'accessibility.search_results_no_results' | t: query: predictive_search.terms }}
         {%- endif -%}
       </div>
 
       {% if predictive_search.performed %}
-        {% if predictive_search.resources.queries.size > 0 %}
-          <ul
-            class="predictive-search-results__list predictive-search-results__wrapper predictive-search-results__wrapper-queries list-unstyled"
-          >
-            {%- for resource in predictive_search.resources.queries -%}
-              <li
-                class="predictive-search-results__card--query"
-                ref="resultsItems[]"
-                on:keydown="/onSearchKeyDown"
-              >
-                <a
-                  class="pills__pill predictive-search-results__pill"
-                  href="{{ resource.url }}"
-                  aria-label="{{ resource.text }}"
-                >
-                  <span>
-                    {{ resource.styled_text }}
-                  </span>
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-
+        {%- comment -%} Suggested search terms (Horizon's pills) are not shown. {%- endcomment -%}
         {%- if search_results_count > 0 -%}
           {% if predictive_search.resources.products.size > 0 %}
             {%- liquid
@@ -102,7 +76,7 @@
               resources: predictive_search.resources.articles
             %}
           {% endif %}
-        {%- elsif predictive_search.resources.queries.size == 0 -%}
+        {%- else -%}
           <p class="predictive-search-results__no-results">
             {{ 'content.search_results_no_results' | t: terms: predictive_search.terms }}
           </p>

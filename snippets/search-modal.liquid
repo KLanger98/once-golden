@@ -127,7 +127,7 @@
 
           <div class="predictive-search-form__footer">
             <button
-              class="button predictive-search__search-button"
+              class="text-button predictive-search__search-button"
               ref="viewAllButton"
             >
               {{ 'content.search_results_view_all' | t }}
@@ -532,23 +532,11 @@
     display: none;
   }
 
+  /* "View all" is a .text-button (base.css); only its place is set here. */
   .predictive-search__search-button {
+    display: block;
     margin: auto;
     z-index: var(--layer-raised);
-    transition: transform var(--animation-speed-medium) var(--animation-timing-bounce),
-      box-shadow var(--animation-speed-medium) var(--animation-timing-hover);
-    transform-origin: center;
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgb(0 0 0 / var(--opacity-5));
-    }
-
-    &:active {
-      transform: scale(0.97);
-      transition: transform 100ms var(--animation-timing-active);
-      box-shadow: none;
-    }
   }
 
   .predictive-search__close-modal-button {
