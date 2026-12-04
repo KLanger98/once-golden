@@ -126,6 +126,9 @@
     {%- else -%}
       {{ 'product-1' | placeholder_svg_tag: 'product-page__image product-page__image--placeholder' }}
     {%- endif -%}
+
+    {%- comment -%} Same badge as the listing cards. {%- endcomment -%}
+    {% render 'product-badge', product: product %}
   </div>
 </div>
 

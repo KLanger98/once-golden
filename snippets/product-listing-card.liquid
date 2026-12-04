@@ -7,10 +7,7 @@
   slightly. The shot is multiplied onto the background so light studio
   backdrops drop out and the hover image shows through.
 
-  Badges: "Sold out" when unavailable, otherwise the product's custom.badge
-  metafield (New, Limited, Staff Pick, Back in Stock). Products without one
-  fall back to the "Limited badge label" setting when the older
-  custom.limited metafield is on.
+  The badge is snippets/product-badge.liquid, shared with the product page.
 
   @param {object} product - The product to render
   @param {boolean} [lazy] - Lazy-load the product image (default: true)
@@ -24,15 +21,6 @@
   assign product_background = product.metafields.custom.background.value
   if product_background.media_type == 'image'
     assign hover_image = product_background
-  endif
-
-  assign badge = blank
-  if product.available == false
-    assign badge = 'content.product_badge_sold_out' | t
-  elsif product.metafields.custom.badge.value != blank
-    assign badge = product.metafields.custom.badge.value
-  elsif product.metafields.custom.limited.value == true and settings.product_card_limited_badge != blank
-    assign badge = settings.product_card_limited_badge
   endif
 
   assign image = product.featured_image
@@ -80,9 +68,7 @@
       {{ 'product-1' | placeholder_svg_tag: 'listing-card__image listing-card__image--placeholder' }}
     {%- endif -%}
 
-    {%- if badge != blank -%}
-      <span class="listing-card__badge">{{ badge }}</span>
-    {%- endif -%}
+    {% render 'product-badge', product: product %}
   </div>
 
   <div class="listing-card__details">
@@ -161,20 +147,6 @@
     .listing-card--has-hover:focus-visible .listing-card__image {
       filter: blur(2px);
     }
-  }
-
-  .listing-card__badge {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    padding: 10px 12px;
-    background-color: var(--color-brand-primary);
-    color: var(--color-ink);
-    font-family: var(--font-stack-areal);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.1;
-    white-space: nowrap;
   }
 
   .listing-card__details {

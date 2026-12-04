@@ -1,0 +1,49 @@
+{%- doc -%}
+  The badge shown on a product's image tile, on listing cards and the product
+  page alike, so the two can never disagree.
+
+  "Sold out" when the product is unavailable, otherwise the product's
+  custom.badge metafield (New, Limited, Staff Pick, Back in Stock…). Products
+  without one fall back to the "Limited badge label" theme setting when the
+  older custom.limited metafield is on. Renders nothing when there is no badge.
+
+  The parent must be positioned: the badge sits 20px in from its top left.
+
+  @param {object} product - The product the badge is for
+
+  @example
+  {% render 'product-badge', product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign badge = blank
+  assign custom_badge = product.metafields.custom.badge.value | strip
+  if product.available == false
+    assign badge = 'content.product_badge_sold_out' | t
+  elsif custom_badge != blank
+    assign badge = custom_badge
+  elsif product.metafields.custom.limited.value == true and settings.product_card_limited_badge != blank
+    assign badge = settings.product_card_limited_badge
+  endif
+-%}
+
+{%- if badge != blank -%}
+  <span class="product-badge">{{ badge | escape }}</span>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1;
+    padding: 10px 12px;
+    background-color: var(--color-brand-primary);
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+{% endstylesheet %}
