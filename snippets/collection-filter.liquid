@@ -5,6 +5,9 @@
   can be selected at once. Shopify combines values within one filter with OR,
   and different filters (Producers + Category) with AND.
 
+  "Sort" sits at the right-hand end and works the same way: opening it lists
+  the sort orders as links.
+
   The filters themselves must be enabled in the Search & Discovery app, from the
   product metafields custom.producer and custom.category.
 
@@ -41,6 +44,14 @@
     assign sort_separator = '&'
     assign total_count = results.results_count
   endif
+
+  comment
+    Sort links start from the unfiltered list; the script below swaps in the
+    current URL so the active filters are kept.
+  endcomment
+  assign sort_base_url = clear_url | append: sort_separator
+  assign current_sort = results.sort_by | default: results.default_sort_by
+
   if results.sort_by != blank and results.sort_by != results.default_sort_by
     assign clear_url = clear_url | append: sort_separator | append: 'sort_by=' | append: results.sort_by
   endif
@@ -80,6 +91,18 @@
         {%- endif -%}
       {%- endfor -%}
     {%- endfor -%}
+
+    {%- if results.sort_options.size > 1 -%}
+      <button
+        type="button"
+        class="collection-filter__tab collection-filter__tab--sort button-unstyled"
+        data-filter-tab="sort"
+        aria-controls="CollectionFilter-sort"
+        aria-expanded="false"
+      >
+        {{- 'actions.sort' | t -}}
+      </button>
+    {%- endif -%}
   </div>
 
   {%- for param in tab_params -%}
@@ -130,6 +153,32 @@
       {%- endif -%}
     {%- endfor -%}
   {%- endfor -%}
+
+  {%- if results.sort_options.size > 1 -%}
+    <ul
+      id="CollectionFilter-sort"
+      class="collection-filter__options"
+      role="list"
+      data-filter-panel="sort"
+      hidden
+    >
+      {%- for option in results.sort_options -%}
+        <li>
+          <a
+            href="{{ sort_base_url }}sort_by={{ option.value | url_encode }}"
+            class="collection-filter__option"
+            data-filter-option
+            data-sort-value="{{ option.value }}"
+            {% if option.value == current_sort %}
+              aria-current="true"
+            {% endif %}
+          >
+            {{- option.name -}}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
 </collection-filter>
 
 <script>
@@ -151,6 +200,14 @@
             sessionStorage.removeItem(STORAGE_KEY);
           } catch (_) {}
           if (open) this.show(open);
+
+          // Sort links keep whatever is filtered: same URL, new sort, page 1.
+          for (const link of this.querySelectorAll('a[data-sort-value]')) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sort_by', link.getAttribute('data-sort-value') ?? '');
+            url.searchParams.delete('page');
+            link.setAttribute('href', url.pathname + url.search);
+          }
 
           this.addEventListener('click', this.#onClick);
         }
@@ -232,6 +289,11 @@
     white-space: nowrap;
     cursor: pointer;
     transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  /* Sort sits at the far right of the tab row. */
+  .collection-filter__tab--sort {
+    margin-inline-start: auto;
   }
 
   .collection-filter__tab:hover,
