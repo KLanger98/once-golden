@@ -132,13 +132,15 @@
     transition: opacity var(--animation-speed, 0.2s) var(--animation-easing, ease);
   }
 
-  /* The whole shot always shows: scaled to fit inside the tile, never past
-     an 8px inset, keeping its own proportions. */
+  /* The whole shot always shows: scaled to fit inside the tile's padding
+     (16px on phones up to 32px on desktop), keeping its own proportions. */
   .listing-card__image {
+    --listing-card-inset: clamp(16px, 2.2vw, 32px);
+
     position: absolute;
-    inset: 8px;
-    width: calc(100% - 16px);
-    height: calc(100% - 16px);
+    inset: var(--listing-card-inset);
+    width: calc(100% - var(--listing-card-inset) * 2);
+    height: calc(100% - var(--listing-card-inset) * 2);
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
