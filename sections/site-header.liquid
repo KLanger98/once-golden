@@ -216,12 +216,12 @@
     cursor: pointer;
   }
 
-  .site-header__link:hover,
-  .site-header__link:focus-visible,
-  .site-header__link[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.12em;
+  /* Hover and the current page use the inverted block from base.css. Inside
+     the difference blend a white block with black text reads as the negative
+     of the page behind. */
+  .site-header__link {
+    --hover-invert-background: var(--color-white);
+    --hover-invert-color: #000;
   }
 
   .site-header__count {

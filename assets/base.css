@@ -788,11 +788,6 @@ a {
 p:not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)),
 .rte :is(p, ul, ol, table):not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)) {
   text-decoration-color: currentcolor;
-
-  &:hover {
-    text-decoration-color: currentcolor;
-    color: rgb(var(--color-rgb, var(--color-foreground-rgb)) / 0.7);
-  }
 }
 
 .container-background-image {
@@ -963,6 +958,33 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
   --hover-color-rgb: var(--color-foreground-rgb);
 
   color: rgb(var(--hover-color-rgb) / var(--opacity-70));
+}
+
+/*
+ * Inverted hover: instead of an underline, the link becomes a solid block in
+ * the text colour with the text knocked out in the background colour.
+ * Sections on a non-default colour pair set the two custom properties.
+ * The box-shadow pads the block slightly without shifting the layout, and
+ * box-decoration-break keeps that padding on every line of a wrapped link.
+ * Kept below the .button-unstyled hover rules so it wins for links that are
+ * buttons (header search and cart, filter clear), which have equal specificity.
+ */
+p:not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)):hover,
+.rte :is(p, ul, ol, table):not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)):hover,
+.site-header__link:is(:hover, :focus-visible, [aria-current='page']),
+.site-footer__link:is(:hover, :focus-visible),
+.producers-list__link:is(:hover, :focus-visible),
+.facets__clear-all-link:hover,
+.clear-filter:hover {
+  --hover-invert-block: var(--hover-invert-background, var(--color-foreground));
+
+  background-color: var(--hover-invert-block);
+  box-shadow: 0 0 0 0.08em var(--hover-invert-block);
+  color: var(--hover-invert-color, var(--color-background));
+  text-decoration-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: none;
 }
 
 .button-unstyled--with-icon {

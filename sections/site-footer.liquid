@@ -127,14 +127,13 @@
     gap: 8px 20px;
   }
 
+  /* Hover is the inverted block from base.css. */
   .site-footer__link {
+    --hover-invert-background: var(--color-ink);
+    --hover-invert-color: var(--color-white);
+
     color: inherit;
     text-decoration: none;
-  }
-
-  .site-footer__link:hover,
-  .site-footer__link:focus-visible {
-    text-decoration: underline;
   }
 
   /* Stays in the right corner even while the left menu is empty. */
