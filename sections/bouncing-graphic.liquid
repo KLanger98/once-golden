@@ -230,7 +230,7 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: clamp(240px, var(--bouncing-graphic-size), 654px);
+    width: clamp(168px, var(--bouncing-graphic-size), 458px);
     aspect-ratio: 1;
     perspective: 1200px;
     will-change: transform;
@@ -334,7 +334,7 @@
       "max": 80,
       "step": 2,
       "unit": "%",
-      "default": 38
+      "default": 26
     },
     {
       "type": "checkbox",
@@ -380,9 +380,9 @@
       "label": "Time per spin",
       "min": 2,
       "max": 30,
-      "step": 1,
+      "step": 0.5,
       "unit": "s",
-      "default": 8,
+      "default": 5.5,
       "visible_if": "{{ section.settings.spin != 'none' }}"
     }
   ],
