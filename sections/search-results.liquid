@@ -35,44 +35,25 @@
       {% assign products_per_page = section.settings.products_per_page %}
     {% endif %}
 
+    {%- comment -%}
+      Results use the same card and grid as the collection page
+      (snippets/product-listing-grid.liquid → product-listing-card.liquid) and
+      the same tabbed filter (snippets/collection-filter.liquid), so badges,
+      hover and layout match. Nothing is listed until a search returns
+      results; the "no results" message comes from the search input block.
+    {%- endcomment -%}
     {% paginate search.results by products_per_page %}
       {% if search.results_count > 0 %}
-        {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: search.results_count %}
+        {% render 'collection-filter', results: search, section: section %}
         {% assign products = search.results | where: 'object_type', 'product' %}
-      {% else %}
-        {% assign collection = settings.empty_state_collection | default: collections.all %}
-        {% assign default_title = 'content.search_results_resource_products' | t %}
-        {% assign title = settings.empty_state_collection.title | default: default_title %}
-        {% assign products = collection.products %}
+
+        {% render 'product-listing-grid',
+          section: section,
+          products: products,
+          paginate: paginate,
+          enable_infinite_scroll: section.settings.enable_infinite_scroll
+        %}
       {% endif %}
-
-      {% capture children %}
-        {% for product in products %}
-          <li
-            id="{{ section.id }}-{{ product.id }}"
-            class="product-grid__item product-grid__item--{{ forloop.index0 }}"
-            data-page="{{ paginate.current_page }}"
-            data-product-id="{{ product.id }}"
-            ref="cards[]"
-          >
-            {% content_for 'block',
-              type: '_product-card',
-              id: 'product-card',
-              closest.product: product,
-              product_view_context: 'search'
-            %}
-          </li>
-        {% endfor %}
-      {% endcapture %}
-
-      {% render 'product-grid',
-        section: section,
-        children: children,
-        products: products,
-        paginate: paginate,
-        enable_infinite_scroll: section.settings.enable_infinite_scroll,
-        title: title
-      %}
     {% endpaginate %}
   </div>
 </results-list>
@@ -84,6 +65,44 @@
     {
       "type": "paragraph",
       "content": "t:content.edit_empty_state_collection_in_theme_settings"
+    },
+    {
+      "type": "header",
+      "content": "Filter"
+    },
+    {
+      "type": "paragraph",
+      "content": "Each tab shows one storefront filter from the Search & Discovery app, matched by its URL parameter."
+    },
+    {
+      "type": "text",
+      "id": "all_filter_label",
+      "label": "\"All\" tab label",
+      "default": "All"
+    },
+    {
+      "type": "text",
+      "id": "producer_filter_label",
+      "label": "First tab label",
+      "default": "Producers"
+    },
+    {
+      "type": "text",
+      "id": "producer_filter_param",
+      "label": "First tab filter parameter",
+      "default": "filter.p.m.custom.producer"
+    },
+    {
+      "type": "text",
+      "id": "category_filter_label",
+      "label": "Second tab label",
+      "default": "Category"
+    },
+    {
+      "type": "text",
+      "id": "category_filter_param",
+      "label": "Second tab filter parameter",
+      "default": "filter.p.m.custom.category"
     },
     {
       "type": "select",

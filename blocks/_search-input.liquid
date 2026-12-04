@@ -50,15 +50,9 @@
     >
     <a
       href="{{ routes.search_url }}?type=product&q="
-      class="search__reset-button"
-      aria-label="{{ 'accessibility.reset_search' | t }}"
+      class="text-button search-page-input__clear"
     >
-      <span class="svg-wrapper search__reset-button-icon">
-        {{ 'icon-reset.svg' | inline_asset_content }}
-      </span>
-      <span class="search__reset-button-text">
-        {{ 'actions.clear' | t }}
-      </span>
+      {{- 'actions.clear' | t -}}
     </a>
   </search-page-input-component>
 
@@ -196,6 +190,88 @@
   }
 
   search-page-input-component .search__reset-button-text {
+    display: none;
+  }
+
+  /*
+   * Matches the header's search overlay (snippets/search-modal.liquid): one
+   * large borderless input in the heading type spanning the page, with the
+   * search icon and a text "Clear" on the right. These rules follow the stock
+   * ones above so they override them.
+   */
+  .search-page-input__parent {
+    align-items: stretch;
+  }
+
+  search-page-input-component {
+    max-width: none;
+    gap: 16px;
+    margin: 20px 0;
+    background: transparent;
+    font-family: var(--font-stack-heading);
+    font-weight: 700;
+  }
+
+  .search-page-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-foreground);
+    font-family: inherit;
+    font-size: clamp(2.5rem, 11vw, var(--type-size-display-mobile, 3rem));
+    font-weight: inherit;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    outline: none;
+    box-shadow: none;
+
+    @media screen and (min-width: 750px) {
+      padding: 0;
+      font-size: min(var(--type-size-display, 4.5rem), 6.5vw);
+    }
+  }
+
+  .search-page-input:is(:focus, :focus-visible, :hover) {
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .search-page-input::placeholder {
+    color: var(--color-foreground);
+    opacity: 1;
+  }
+
+  .search-page-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  search-page-input-component .search__icon,
+  search-page-input-component .search__icon:hover {
+    position: static;
+    order: 2;
+    flex: none;
+    width: auto;
+    height: auto;
+  }
+
+  search-page-input-component .search__icon svg {
+    width: clamp(1.75rem, 4vw, 3rem);
+    height: clamp(1.75rem, 4vw, 3rem);
+    color: var(--color-foreground);
+  }
+
+  /* "Clear" is a .text-button (base.css). It leaves the row entirely while
+     the input is empty, so the icon sits at the edge. */
+  .search-page-input__clear {
+    order: 1;
+    flex: none;
+  }
+
+  search-page-input-component:has(.search-page-input:placeholder-shown) .search-page-input__clear {
     display: none;
   }
 {% endstylesheet %}

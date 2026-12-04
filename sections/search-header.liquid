@@ -32,6 +32,22 @@
   </div>
 </div>
 
+{% stylesheet %}
+  /* Full width with the site's 20px inset, so the large search input
+     (blocks/_search-input.liquid) lines up with the nav like the header's
+     search overlay does. */
+  .search-page__header {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    padding-inline: var(--grid-margin, 20px);
+
+    @media screen and (min-width: 750px) {
+      padding-inline: 20px;
+    }
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "t:names.search",

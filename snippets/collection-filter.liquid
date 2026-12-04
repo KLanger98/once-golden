@@ -8,7 +8,7 @@
   The filters themselves must be enabled in the Search & Discovery app, from the
   product metafields custom.producer and custom.category.
 
-  @param {object} results - The collection being filtered
+  @param {object} results - The collection or search being filtered
   @param {object} section - The section, for the filter tab settings
 
   @example
@@ -28,9 +28,21 @@
     endfor
   endfor
 
+  comment
+    "All" links back to the unfiltered list. A collection has its own URL; a
+    search has none, so its link is rebuilt from the search terms.
+  endcomment
   assign clear_url = results.url
+  assign sort_separator = '?'
+  assign total_count = results.all_products_count
+  if results.terms != blank
+    assign encoded_terms = results.terms | url_encode
+    assign clear_url = routes.search_url | append: '?type=product&q=' | append: encoded_terms
+    assign sort_separator = '&'
+    assign total_count = results.results_count
+  endif
   if results.sort_by != blank and results.sort_by != results.default_sort_by
-    assign clear_url = clear_url | append: '?sort_by=' | append: results.sort_by
+    assign clear_url = clear_url | append: sort_separator | append: 'sort_by=' | append: results.sort_by
   endif
 -%}
 
@@ -48,7 +60,7 @@
       {% endif %}
     >
       {{- section.settings.all_filter_label -}}
-      <sup>{{ results.all_products_count }}</sup>
+      <sup>{{ total_count }}</sup>
     </a>
 
     {%- for param in tab_params -%}
@@ -230,6 +242,16 @@
   .collection-filter__option:is(a):focus-visible,
   .collection-filter__option[aria-current='true'] {
     color: var(--color-ink);
+  }
+
+  /* Hover is the site's inverted block, as on the nav and text buttons. */
+  .collection-filter__tab:is(:hover, :focus-visible),
+  .collection-filter__option:is(a):is(:hover, :focus-visible) {
+    background-color: var(--color-ink);
+    box-shadow: 0 0 0 0.08em var(--color-ink);
+    color: var(--color-white);
+    outline: none;
+    transition: none;
   }
 
   .collection-filter__option[aria-disabled='true'] {
