@@ -1,7 +1,8 @@
 
 
+{%- comment -%} Nothing is listed until the shopper searches. {%- endcomment -%}
 {% render 'predictive-search-empty-state',
-  load_empty_state: true,
+  load_empty_state: false,
   shadow_opacity: 0.1,
   products_test_id: 'products-list-default--reset'
 %}

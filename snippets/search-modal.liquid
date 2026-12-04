@@ -92,7 +92,7 @@
             </span>
             <button
               type="button"
-              class="button-unstyled predictive-search__reset-button"
+              class="text-button predictive-search__clear"
               ref="resetButton"
               hidden
               on:click="/resetSearch"
@@ -102,14 +102,12 @@
           </div>
           <button
             type="button"
-            class="button predictive-search__close-modal-button"
+            class="text-button predictive-search__close"
             aria-label="{{ 'accessibility.close_dialog' | t }}"
             on:click="dialog-component/closeDialog"
             ref="closeModalButton"
           >
-            <span class="svg-wrapper">
-              {{ 'icon-close.svg' | inline_asset_content }}
-            </span>
+            {{- 'actions.close' | t -}}
           </button>
         </div>
 
@@ -119,8 +117,9 @@
             ref="predictiveSearchResults"
             on:click="/handleModalClick"
           >
+            {%- comment -%} Nothing is listed until the shopper searches. {%- endcomment -%}
             {% render 'predictive-search-empty-state',
-              load_empty_state: true,
+              load_empty_state: false,
               shadow_opacity: 0.1,
               products_test_id: 'products-list-default--modal'
             %}
@@ -139,6 +138,71 @@
     </predictive-search-component>
   </dialog>
 </dialog-component>
+
+{%- comment -%}
+  The one blur layer for the open search: it covers the page from the top of
+  the nav down, behind both the nav and the search dialog, so the blur and
+  wash are identical under each. The dialog cannot do this itself because it
+  sits in the browser's top layer, above the nav.
+{%- endcomment -%}
+<div
+  class="search-blur"
+  aria-hidden="true"
+></div>
+
+<script>
+  /*
+    Keeps the nav visible and usable while the search overlay is open.
+    1. On open, measures the nav's bottom edge so the overlay starts below it.
+    2. A modal dialog makes the rest of the page unclickable, so a click on the
+       nav only closes the search. This replays that click on the nav item once
+       the search has closed, so one click still takes you there.
+  */
+  (() => {
+    const component = document.getElementById('search-modal');
+    const dialog = component?.querySelector('dialog');
+    if (!component || !dialog) return;
+
+    const setTop = () => {
+      const rect = document.querySelector('.site-header')?.getBoundingClientRect();
+      const top = rect ? Math.max(0, rect.top) : 0;
+      const bottom = rect ? Math.max(0, rect.bottom) : 0;
+      dialog.style.setProperty('--search-overlay-top', `${bottom}px`);
+      // The blur layer starts at the top of the nav.
+      document.documentElement.style.setProperty('--search-nav-top', `${top}px`);
+    };
+
+    // Where the nav was clicked while the search was open, if it was.
+    let navClick = null;
+
+    component.addEventListener('dialog:open', () => {
+      navClick = null;
+      setTop();
+    });
+
+    window.addEventListener('resize', () => {
+      if (dialog.open) setTop();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      if (event.clientY >= dialog.getBoundingClientRect().top) return;
+      navClick = { x: event.clientX, y: event.clientY };
+    });
+
+    component.addEventListener('dialog:close', () => {
+      if (!navClick) return;
+      const { x, y } = navClick;
+      navClick = null;
+
+      const target = document.elementFromPoint(x, y)?.closest('.site-header :is(a, button, summary)');
+      if (!(target instanceof HTMLElement)) return;
+      // The Search button would only reopen what was just closed.
+      if (target.getAttribute('on:click')?.includes('search-modal')) return;
+      target.click();
+    });
+  })();
+</script>
 
 {% stylesheet %}
   /* Search modal style */
@@ -515,5 +579,247 @@
   .predictive-search__close-modal-button:hover {
     --button-color: var(--color-foreground);
     --button-background-color: transparent;
+  }
+
+  /*
+   * Search overlay.
+   * The dialog covers everything below the nav, with one large input across
+   * the top and results listed underneath; .search-blur blurs the page behind
+   * both it and the nav. The
+   * nav stays visible above it; --search-overlay-top is the nav's bottom edge,
+   * measured by the script in this snippet each time the search opens. These rules
+   * restyle Horizon's search modal rather than replace it, so its predictive
+   * search behaviour is untouched; each selector is prefixed with .search-modal
+   * to outrank the stock rules above and in predictive-search-styles.
+   */
+  .search-modal .search-modal__content.dialog-modal {
+    --search-overlay-inset: var(--grid-margin, 20px);
+
+    --search-overlay-top: var(--header-height, 0px);
+
+    position: fixed;
+    inset: var(--search-overlay-top) 0 0;
+    width: 100dvw;
+    max-width: none;
+    height: calc(100dvh - var(--search-overlay-top));
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+    background: transparent;
+
+    @media screen and (min-width: 750px) {
+      --search-overlay-inset: 20px;
+    }
+  }
+
+  /* The blur and wash for the whole open search. One step below the nav's
+     z-index so the nav's difference blend still reads against it; the dialog
+     above is transparent and only holds the input and results. */
+  .search-blur {
+    position: fixed;
+    inset: var(--search-nav-top, 0px) 0 0;
+    z-index: calc(var(--layer-menu-drawer) - 1);
+    background: rgb(var(--color-background-rgb) / 0.6);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out-quad), visibility 200ms;
+  }
+
+  html:has(#search-modal dialog[open]:not(.dialog-closing)) .search-blur {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* .search-blur does the blurring, so the native backdrop is left clear and
+     the nav above the overlay shows through. */
+  .search-modal .search-modal__content.dialog-modal::backdrop {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: none;
+  }
+
+  .search-modal .dialog-modal[open].search-modal__content {
+    animation: search-overlay-fade-in 200ms var(--ease-out-quad) forwards;
+  }
+
+  .search-modal .dialog-modal.search-modal__content.dialog-closing {
+    animation: search-overlay-fade-out 150ms var(--ease-out-quad) forwards;
+  }
+
+  @keyframes search-overlay-fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes search-overlay-fade-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  .search-modal predictive-search-component {
+    height: 100%;
+    align-items: stretch;
+    background: transparent;
+  }
+
+  .search-modal .predictive-search-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Top row: the large input, its icon, then Clear and Close. */
+  .search-modal .dialog-modal .predictive-search-form__header {
+    position: static;
+    gap: 20px;
+    padding: 20px var(--search-overlay-inset);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-stack-heading);
+    font-weight: 700;
+  }
+
+  /* Drops the stock divider drawn beside the Clear button. The :has() matches
+     the stock selector so this outranks it. */
+  .search-modal
+    .dialog-modal
+    .predictive-search-form__header:has(
+      .predictive-search__reset-button:not(.predictive-search__reset-button[hidden])
+    )::before {
+    content: none;
+  }
+
+  .search-modal .dialog-modal .predictive-search-form__header-inner {
+    gap: 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .search-modal input.search-input {
+    padding: 0;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: clamp(2.5rem, 11vw, var(--type-size-display-mobile, 3rem));
+    font-weight: inherit;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+
+    @media screen and (min-width: 750px) {
+      font-size: min(var(--type-size-display, 4.5rem), 6.5vw);
+    }
+  }
+
+  .search-modal input.search-input::placeholder {
+    color: var(--color-foreground);
+    opacity: 1;
+  }
+
+  .search-modal .predictive-search__icon {
+    position: static;
+    order: 1;
+    flex: none;
+    width: auto;
+    height: auto;
+    color: var(--color-foreground);
+  }
+
+  .search-modal .predictive-search__icon > svg {
+    width: clamp(1.75rem, 4vw, 3rem);
+    height: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  /* Clear and Close are .text-button (base.css); only their place in the
+     row is set here. */
+  .search-modal .predictive-search__clear,
+  .search-modal .predictive-search__close {
+    flex: none;
+  }
+
+  /* Results fill the rest of the overlay and scroll inside it. */
+  .search-modal .dialog-modal .predictive-search-form__content-wrapper {
+    position: static;
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .search-modal .dialog-modal .predictive-search-form__content {
+    flex: 1;
+    max-height: none;
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .search-modal .predictive-search-results__title,
+  .search-modal .predictive-search-results__resource-header,
+  .search-modal .predictive-search-results__no-results,
+  .search-modal .predictive-search-results__wrapper.predictive-search-results__wrapper-queries {
+    padding-inline: var(--search-overlay-inset);
+  }
+
+  /* Product results use the product listing page's card
+     (snippets/product-listing-card.liquid) in the same edge-to-edge grid:
+     tiles butt up against each other with no column gap. */
+  .search-modal .predictive-search-results__products {
+    padding-inline: 0;
+  }
+
+  .search-modal .predictive-search-results__wrapper-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 0;
+    padding-inline: 0;
+
+    @media screen and (min-width: 750px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media screen and (min-width: 990px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 76px;
+    }
+  }
+
+  /* Cancels the stock search card's hover/press treatment so the listing
+     card's own hover (background swap and blur) is the only one. */
+  .search-modal .predictive-search-results__card--listing,
+  .search-modal .predictive-search-results__card--listing:is(:hover, :active, [aria-selected='true'], :focus-within) {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    transform: none;
+  }
+
+  /* Arrow-key selection shows the card's hover state. */
+  .search-modal .predictive-search-results__card--listing[aria-selected='true'] .listing-card__hover {
+    opacity: 1;
+  }
+
+  .search-modal .dialog-modal .predictive-search-form__footer {
+    position: static;
+    padding: 20px var(--search-overlay-inset) max(20px, var(--safe-area-inset-bottom, 0px));
+    background: none;
   }
 {% endstylesheet %}

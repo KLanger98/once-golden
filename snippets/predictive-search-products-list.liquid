@@ -93,18 +93,12 @@
         assign limit = limit | default: 8
       %}
       {% for product in products limit: limit %}
+        {%- comment -%} Same card as the product listing page. {%- endcomment -%}
         <li
-          class="predictive-search-results__card predictive-search-results__card--product"
+          class="predictive-search-results__card predictive-search-results__card--product predictive-search-results__card--listing"
           ref="resultsItems[]"
         >
-          {% render 'resource-card',
-            resource_type: 'product',
-            resource: product,
-            image_width: 500,
-            image_hover: true,
-            image_aspect_ratio: '4 / 5',
-            product_view_context: 'search'
-          %}
+          {% render 'product-listing-card', product: product %}
         </li>
       {% endfor %}
     </ul>
