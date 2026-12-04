@@ -65,7 +65,7 @@
     {%- endif -%}
 
     <a
-      class="button cart-items__empty-button"
+      class="text-button cart-items__empty-button"
       href="{{ settings.empty_cart_button_link | default: routes.all_products_collection_url }}"
     >
       <span class="button-text">
@@ -738,11 +738,10 @@
     height: auto;
   }
 
+  /* A .text-button (base.css) rather than a filled button. */
   .cart-items__empty-button {
     margin-top: var(--margin-md);
     margin-inline: auto;
-    padding-inline: var(--padding-4xl);
-    padding-block: var(--padding-lg);
   }
 
   /* Error message */

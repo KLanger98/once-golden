@@ -14,6 +14,16 @@
 
 {% render 'theme-drawer-styles' %}
 
+{%- comment -%}
+  Blurs the page behind an open drawer on wide screens and closes the drawer
+  when clicked. On narrow screens the drawer is a modal dialog, whose own
+  ::backdrop does the same job (see theme-drawer-styles).
+{%- endcomment -%}
+<div
+  class="theme-drawer-blur"
+  aria-hidden="true"
+></div>
+
 <script
   type="module"
   src="{{ 'theme-drawer.js' | asset_url }}"
@@ -103,6 +113,15 @@
   squeezeQuery.addEventListener('change', () => {
     const openDrawer = document.querySelector('theme-drawer[open]');
     pageWrapper?.classList.toggle('page-wrapper--drawer-open', Boolean(openDrawer) && squeezeQuery.matches);
+  });
+
+  // ── Click outside to close ──
+  // The blur layer covers the page behind the drawer, so a click on it is a
+  // click outside the drawer.
+  document.querySelector('.theme-drawer-blur')?.addEventListener('click', () => {
+    for (const drawer of document.querySelectorAll('theme-drawer[open]')) {
+      drawer.close();
+    }
   });
 
   // ── State persistence ──

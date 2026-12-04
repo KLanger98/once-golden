@@ -18,7 +18,9 @@
   .theme-drawer__dialog {
     --theme-drawer-padding: var(--padding-xl);
 
-    z-index: calc(var(--layer-sticky) + var(--drawer-stack-order, 0));
+    /* Above the sticky site header: the drawer slides over the page rather
+       than squeezing it, so it has to cover the nav as well. */
+    z-index: calc(var(--layer-temporary) + var(--drawer-stack-order, 0));
     position: fixed;
     inset: unset;
     top: 0;
@@ -83,8 +85,34 @@
     }
   }
 
+  /* Narrow screens: the modal drawer's own backdrop blurs the page. */
   .theme-drawer__dialog::backdrop {
-    background: rgb(var(--backdrop-color-rgb) / var(--backdrop-opacity));
+    background: rgb(var(--color-background-rgb) / 0.6);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  /* Wide screens: the drawer is not modal and has no backdrop, so this layer
+     blurs the page (nav included) and takes the click that closes the drawer.
+     It sits just under the drawer, which is at --layer-temporary. */
+  .theme-drawer-blur {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--layer-temporary) - 1);
+    background: rgb(var(--color-background-rgb) / 0.6);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition: opacity 200ms var(--ease-out-quad), visibility 200ms;
+  }
+
+  @media screen and (min-width: 990px) {
+    html:has(theme-drawer[open]) .theme-drawer-blur {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
   /* Exclude open drawers from the page navigation cross-fade so they
@@ -193,5 +221,10 @@
     .theme-drawer__close-button:hover:not(:active) {
       background-color: color-mix(in srgb, var(--contrast-color) 6%, var(--color-background));
     }
+  }
+
+  /* The text "Close" (.text-button from base.css) used in drawer headers. */
+  .theme-drawer__close {
+    margin-inline-start: auto;
   }
 {% endstylesheet %}

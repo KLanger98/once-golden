@@ -281,7 +281,7 @@ export class ThemeDrawer extends Component {
    */
   #focusInitialElement() {
     const closeButton = /** @type {HTMLElement | null} */ (
-      this.refs.panel.querySelector('.theme-drawer__close-button')
+      this.refs.panel.querySelector('.theme-drawer__close, .theme-drawer__close-button')
     );
     closeButton?.focus();
   }

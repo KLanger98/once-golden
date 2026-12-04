@@ -67,13 +67,10 @@
             <div class="theme-drawer__header">
               <button
                 on:click="#cart-drawer/close"
-                class="theme-drawer__close-button cart-drawer__close-button--empty"
+                class="text-button theme-drawer__close cart-drawer__close-button--empty"
                 type="button"
-                aria-label="{{ 'actions.close' | t }}"
               >
-                <span class="svg-wrapper">
-                  {{- 'icon-close.svg' | inline_asset_content -}}
-                </span>
+                {{- 'actions.close' | t -}}
               </button>
             </div>
           {%- else -%}
@@ -263,7 +260,8 @@
 
   @media screen and (prefers-reduced-motion: no-preference) {
     html:active-view-transition-type(empty-cart-drawer) {
-      .theme-drawer__close-button {
+      .theme-drawer__close-button,
+      .theme-drawer__close {
         view-transition-name: cart-drawer-close-button;
       }
     }

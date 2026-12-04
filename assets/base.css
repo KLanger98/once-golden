@@ -60,20 +60,13 @@ html[scroll-lock] {
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--color-foreground-rgb) / var(--opacity-40)) var(--color-background);
   }
-
-  .page-wrapper--drawer-open shopify-account::part(dialog) {
-    translate: calc(-1 * var(--theme-drawer-width, var(--sidebar-width)));
-  }
-
-  /* The theme drawer opens from the inline-end edge, so the shift mirrors in RTL */
-  [dir='rtl'] .page-wrapper--drawer-open shopify-account::part(dialog) {
-    translate: var(--theme-drawer-width, var(--sidebar-width));
-  }
 }
 
+/* Horizon squeezes the page to make room for an open drawer (cart) by adding
+   an end margin here. Once Golden lets the drawer slide over the page
+   instead, so the content never shifts. */
 .page-wrapper--drawer-open {
-  margin-inline-end: var(--theme-drawer-width, var(--sidebar-width));
-  transition-timing-function: var(--animation-timing-fade-in);
+  margin-inline-end: 0;
 }
 
 img,
@@ -985,6 +978,46 @@ p:not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)):ho
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   transition: none;
+}
+
+/*
+ * Text button: the site's standard small action ("Close", "Clear",
+ * "Continue shopping"). Set like the header nav links, with the same inverted
+ * block on hover. Use this class rather than restyling per component.
+ */
+.text-button {
+  display: inline-block;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-foreground);
+  font-family: var(--font-stack-areal);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  transition: none;
+
+  @media screen and (min-width: 990px) {
+    font-size: min(2rem, 2.25vw);
+  }
+}
+
+.text-button[hidden] {
+  display: none;
+}
+
+.text-button:is(:hover, :focus-visible) {
+  background-color: var(--color-foreground);
+  box-shadow: 0 0 0 0.08em var(--color-foreground);
+  color: var(--color-background);
+  outline: none;
 }
 
 .button-unstyled--with-icon {
