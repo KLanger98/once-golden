@@ -106,6 +106,7 @@
   assign sizes_mobile = media_width_mobile
   assign mobile_widths = '416, 600, 800, 1200, 1600'
   assign mobile_widths_array = mobile_widths | split: ', '
+  assign tablet_widths_array = '832, 1200, 1600, 2400' | split: ', '
 
   assign fetch_priority = 'auto'
 
@@ -118,48 +119,43 @@
   Default media: the Once Golden banner stands in whenever no image or video
   has been picked in the theme editor.
 
-  The banner artwork is a flat 16:9 scan, which crops badly at any other shape,
-  so it is rebuilt here from its separated pieces (assets/hero-default-*.webp:
-  figure and stars, one file per wordmark letter, the label) and laid out to
-  suit the hero's shape — see the .hero-default styles below.
+  The artwork is supplied at three shapes. The hero usually fills the screen,
+  so the breakpoints are on the screen's shape rather than its width — each
+  screen gets the artwork closest to its own proportions and the least crop:
+    - portrait (narrower than 3:4): 9:16  assets/hero-default-mobile-*.webp
+    - squarish (3:4 up to 4:3):     1:1   assets/hero-default-tablet-*.webp
+    - landscape (wider than 4:3):   16:9  assets/hero-default-desktop-*.webp
 {% endcomment %}
 {% capture default_media %}
-  {%- assign default_letters = 'o,n,c,e,g,o,l,d,e,n' | split: ',' -%}
-  <div
+  <picture
     class="hero__media hero-default"
-    role="img"
-    aria-label="{{ shop.name | escape }}"
     data-testid="hero-default-image"
   >
-    <div class="hero-default__layers">
-      <img
-        class="hero-default__art"
-        src="{{ 'hero-default-art.webp' | asset_url }}"
-        width="2400"
-        height="2111"
-        alt=""
-        fetchpriority="{{ fetch_priority }}"
-      >
-      <div class="hero-default__wordmark">
-        {%- for letter in default_letters -%}
-          <img
-            class="hero-default__letter{% if forloop.index == 5 %} hero-default__letter--word-start{% endif %}"
-            src="{{ 'hero-default-letter-' | append: letter | append: '.webp' | asset_url }}"
-            width="61"
-            height="105"
-            alt=""
-          >
-        {%- endfor -%}
-      </div>
-      <img
-        class="hero-default__label"
-        src="{{ 'hero-default-label.webp' | asset_url }}"
-        width="446"
-        height="1048"
-        alt=""
-      >
-    </div>
-  </div>
+    <source
+      media="(max-aspect-ratio: 3 / 4)"
+      srcset="{{ 'hero-default-mobile-800.webp' | asset_url }} 800w, {{ 'hero-default-mobile-1400.webp' | asset_url }} 1400w"
+      sizes="100vw"
+      width="1400"
+      height="2488"
+    >
+    <source
+      media="(max-aspect-ratio: 4 / 3)"
+      srcset="{{ 'hero-default-tablet-1200.webp' | asset_url }} 1200w, {{ 'hero-default-tablet-2000.webp' | asset_url }} 2000w"
+      sizes="100vw"
+      width="2000"
+      height="2000"
+    >
+    <img
+      class="hero__media"
+      src="{{ 'hero-default-desktop-1920.webp' | asset_url }}"
+      srcset="{{ 'hero-default-desktop-1920.webp' | asset_url }} 1920w, {{ 'hero-default-desktop-3200.webp' | asset_url }} 3200w"
+      sizes="100vw"
+      width="3200"
+      height="1800"
+      alt="{{ shop.name | escape }}"
+      fetchpriority="{{ fetch_priority }}"
+    >
+  </picture>
 {% endcapture %}
 
 {% capture media_slot_1 %}
@@ -180,6 +176,19 @@
         width="{{ section.settings.image_1_mobile.width }}"
         height="{{ section.settings.image_1_mobile.height }}"
       >
+      {%- if section.settings.image_1_tablet != blank -%}
+        <source
+          media="(max-width: 1199px)"
+          srcset="
+            {%- for tablet_width in tablet_widths_array -%}
+              {{ section.settings.image_1_tablet | image_url: width: tablet_width }} {{ tablet_width }}w{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          "
+          sizes="{{ media_width_desktop }}"
+          width="{{ section.settings.image_1_tablet.width }}"
+          height="{{ section.settings.image_1_tablet.height }}"
+        >
+      {%- endif -%}
       {{
         section.settings.image_1
         | image_url: width: 3840
@@ -284,6 +293,19 @@
         width="{{ section.settings.image_2_mobile.width }}"
         height="{{ section.settings.image_2_mobile.height }}"
       >
+      {%- if section.settings.image_2_tablet != blank -%}
+        <source
+          media="(max-width: 1199px)"
+          srcset="
+            {%- for tablet_width in tablet_widths_array -%}
+              {{ section.settings.image_2_tablet | image_url: width: tablet_width }} {{ tablet_width }}w{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          "
+          sizes="{{ media_width_desktop }}"
+          width="{{ section.settings.image_2_tablet.width }}"
+          height="{{ section.settings.image_2_tablet.height }}"
+        >
+      {%- endif -%}
       {{
         section.settings.image_2
         | image_url: width: 3840
@@ -826,91 +848,11 @@
     }
   }
 
-  /* Default media (see the default_media capture).
-     Everything is sized in container units off the hero itself, so the layout
-     follows the hero's shape rather than the viewport's. Proportions and
-     positions are measured from the original 4096 × 2303 print. */
+  /* Default media (see the default_media capture). The print's background
+     ink shows while the image loads. */
   .hero-default {
-    container: hero-default / size;
-
-    /* The print's background ink. */
+    display: block;
     background-color: #312c23;
-  }
-
-  /* Landscape: the print's own arrangement. The wordmark runs through the
-     figure from the left edge to the label, which sits on the right. */
-  .hero-default__layers {
-    --hero-default-margin: var(--grid-margin, 16px);
-    --hero-art-width: min(58cqw, 100cqh);
-    --hero-art-height: calc(var(--hero-art-width) * 2111 / 2400);
-    --hero-art-top: calc(49cqh - var(--hero-art-height) / 2);
-    --hero-art-left: calc(42cqw - var(--hero-art-width) / 2);
-    --hero-letter-height: calc(var(--hero-art-height) * 0.047);
-    --hero-wordmark-y: calc(var(--hero-art-top) + var(--hero-art-height) * 0.544);
-    --hero-label-width: calc(var(--hero-art-height) * 0.2);
-
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-
-  .hero-default__art {
-    position: absolute;
-    top: var(--hero-art-top);
-    left: var(--hero-art-left);
-    width: var(--hero-art-width);
-    max-width: none;
-    height: auto;
-  }
-
-  .hero-default__wordmark {
-    position: absolute;
-    top: var(--hero-wordmark-y);
-    left: var(--hero-default-margin);
-    right: calc(var(--hero-default-margin) * 2 + var(--hero-label-width));
-    display: flex;
-    justify-content: space-between;
-    translate: 0 -50%;
-  }
-
-  .hero-default__letter {
-    width: auto;
-    height: var(--hero-letter-height);
-  }
-
-  /* Wider gap between ONCE and GOLDEN. */
-  .hero-default__letter--word-start {
-    margin-inline-start: 4.6%;
-  }
-
-  .hero-default__label {
-    position: absolute;
-    top: calc(var(--hero-wordmark-y) - var(--hero-letter-height) / 2);
-    right: var(--hero-default-margin);
-    width: var(--hero-label-width);
-    height: auto;
-  }
-
-  /* Portrait: the figure is centred and enlarged (the outer stars overhang
-     the edges), the wordmark spans the full width, and the label drops to the
-     bottom corner. */
-  @container hero-default (max-aspect-ratio: 1 / 1) {
-    .hero-default__layers {
-      /* Capped by height so shorter screens keep room for the label. */
-      --hero-art-width: min(112cqw, 68cqh);
-      --hero-art-top: calc(46cqh - var(--hero-art-height) / 2);
-      --hero-art-left: calc(50cqw - var(--hero-art-width) * 0.57);
-      --hero-label-width: min(20cqw, 12cqh);
-    }
-
-    .hero-default__wordmark {
-      right: var(--hero-default-margin);
-    }
-
-    .hero-default__label {
-      top: auto;
-      bottom: 24px;
-    }
   }
 
   /* Intro: a large statement paragraph sitting directly under the media. */
@@ -1091,6 +1033,13 @@
       "visible_if": "{{ section.settings.custom_mobile_media and section.settings.media_type_1_mobile == 'image' }}"
     },
     {
+      "type": "image_picker",
+      "id": "image_1_tablet",
+      "label": "Tablet image",
+      "info": "Optional. Shown from 750px to 1199px wide when media 1 is an image on both desktop and mobile. Square works best.",
+      "visible_if": "{{ section.settings.custom_mobile_media and section.settings.media_type_1_mobile == 'image' and section.settings.media_type_1 == 'image' }}"
+    },
+    {
       "type": "video",
       "id": "video_1_mobile",
       "label": "t:settings.video",
@@ -1123,6 +1072,13 @@
       "id": "image_2_mobile",
       "label": "t:settings.image",
       "visible_if": "{{ section.settings.custom_mobile_media and section.settings.media_type_2_mobile == 'image' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2_tablet",
+      "label": "Tablet image",
+      "info": "Optional. Shown from 750px to 1199px wide when media 2 is an image on both desktop and mobile. Square works best.",
+      "visible_if": "{{ section.settings.custom_mobile_media and section.settings.media_type_2_mobile == 'image' and section.settings.media_type_2 == 'image' }}"
     },
     {
       "type": "video",
