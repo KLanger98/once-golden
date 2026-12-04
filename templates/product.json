@@ -99,9 +99,8 @@
         "detail_serve"
       ],
       "settings": {
-        "closing": "",
-        "padding-block-start": 76,
-        "padding-block-end": 150
+        "padding-block-start": 68,
+        "padding-block-end": 160
       }
     },
     "featured_collection": {

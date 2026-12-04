@@ -1,14 +1,15 @@
 {% comment %}
   Once Golden product page: product info on the left half, the product shot on
-  a sand tile filling the right half. Below 750px the shot moves above the info.
+  a tile filling the right half. Below 750px the shot moves above the info.
+
+  The info runs brand, title and price, add to cart, statement, detail rows,
+  20px apart, on a two-column grid: the button and the detail labels take the
+  narrow first column, the detail values the second.
 
   The brand line is the custom.producer metafield (vendor as a fallback) and
-  the line under the price is the product's custom.sub_title metafield. Detail
-  rows read their own product metafields (see the block). The closing line has
-  no metafield yet, so connect it in the theme editor. Anything empty doesn't
-  render.
-
-  Detail rows are blocks/_product-detail.liquid.
+  the statement is the product's custom.sounds_like metafield (custom.sub_title
+  as a fallback). Detail rows read their own product metafields (see
+  blocks/_product-detail.liquid). Anything empty doesn't render.
 {% endcomment %}
 
 {%- liquid
@@ -52,13 +53,6 @@
       </span>
     </h1>
 
-    {%- assign statement = product.metafields.custom.sounds_like.value
-      | default: product.metafields.custom.sub_title.value
-    -%}
-    {%- if statement != blank -%}
-      <p class="product-page__statement">{{ statement | newline_to_br }}</p>
-    {%- endif -%}
-
     {%- unless product.has_only_default_variant -%}
       <div class="product-page__variants">
         {% content_for 'block', type: 'variant-picker', id: 'variant-picker' %}
@@ -101,18 +95,17 @@
       {%- endform -%}
     </product-form-component>
 
-    {%- if product.description != blank -%}
-      <div class="product-page__description">{{ product.description }}</div>
+    {%- assign statement = product.metafields.custom.sounds_like.value
+      | default: product.metafields.custom.sub_title.value
+    -%}
+    {%- if statement != blank -%}
+      <p class="product-page__statement">{{ statement | newline_to_br }}</p>
     {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
       <dl class="product-page__details">
         {% content_for 'blocks' %}
       </dl>
-    {%- endif -%}
-
-    {%- if section.settings.closing != blank -%}
-      <p class="product-page__statement product-page__statement--closing">{{ section.settings.closing }}</p>
     {%- endif -%}
   </div>
 
@@ -156,17 +149,22 @@
   }
 
   .product-page__info {
+    --product-page-label-column: 100px;
+
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    gap: 20px;
     order: 2;
     padding-inline: 20px;
   }
 
   @media screen and (min-width: 750px) {
     .product-page__info {
+      /* 221px of the design's 1440px, so the column narrows with the page. */
+      --product-page-label-column: clamp(140px, 15.35vw, 221px);
+
       order: 0;
-      max-width: 620px;
     }
   }
 
@@ -186,20 +184,15 @@
   .product-page__statement {
     width: 100%;
     font-family: inherit;
-    font-size: var(--type-size-h3);
+    font-size: 1.5rem;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1;
     letter-spacing: 0;
-
-    @media screen and (min-width: 750px) {
-      font-size: 2rem;
-    }
   }
 
   .product-page__title {
     display: flex;
     flex-direction: column;
-    margin-top: 20px;
     text-transform: uppercase;
   }
 
@@ -209,25 +202,20 @@
   }
 
   .product-page__statement {
-    margin-top: 40px;
-  }
-
-  .product-page__statement--closing {
-    margin-top: 60px;
-
-    @media screen and (min-width: 750px) {
-      margin-top: 100px;
-    }
+    max-width: 578px;
   }
 
   .product-page__variants {
     width: 100%;
-    margin-top: 30px;
   }
 
+  /* The button is as wide as the label column; full width on phones. */
   .product-page__form {
     width: 100%;
-    margin-top: 30px;
+
+    @media screen and (min-width: 750px) {
+      width: var(--product-page-label-column);
+    }
   }
 
   .product-page__form add-to-cart-component {
@@ -250,6 +238,7 @@
     font-weight: 700;
     line-height: 1.2;
     text-transform: uppercase;
+    white-space: nowrap;
     box-shadow: none;
     transition: background-color var(--animation-speed, 0.2s) var(--animation-easing, ease);
   }
@@ -265,43 +254,27 @@
     cursor: not-allowed;
   }
 
-  .product-page__description,
   .product-page__details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
     width: 100%;
     font-size: 0.875rem;
     line-height: 1.2;
   }
 
-  .product-page__description {
-    margin-top: 40px;
-  }
-
-  .product-page__description > * {
-    margin: 0;
-  }
-
-  .product-page__details {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-top: 25px;
-  }
-
   .product-page__detail {
     display: grid;
-    grid-template-columns: 100px minmax(0, 240px);
-    column-gap: 20px;
-
-    @media screen and (min-width: 750px) {
-      grid-template-columns: 200px minmax(0, 240px);
-    }
+    grid-template-columns: var(--product-page-label-column) minmax(0, 1fr);
   }
 
   .product-page__media {
     position: relative;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    background-color: var(--color-sand);
+
+    /* The design's product tile is a neutral grey, not the cards' sand. */
+    background-color: rgb(139 139 139 / 0.2);
   }
 
   @media screen and (min-width: 750px) {
@@ -329,12 +302,6 @@
     "templates": ["product"]
   },
   "settings": [
-    {
-      "type": "inline_richtext",
-      "id": "closing",
-      "label": "Closing line",
-      "info": "Large line under the details. Connect it to a product metafield so each product has its own."
-    },
     {
       "type": "range",
       "id": "padding-block-start",
