@@ -1,0 +1,317 @@
+{% comment %}
+  Once Golden contact page: the page title at display size, the page's own
+  content as a statement on the left, and the contact form on the right
+  (stacked on phones).
+
+  Fields follow the search bar's look rather than boxed inputs: bold type on a
+  single underline, with the label as a solid placeholder. The submit button
+  is the shared pink button (snippets/pink-button.liquid).
+
+  Submits through Shopify's standard contact form, so messages arrive at the
+  store's sender email.
+{% endcomment %}
+
+{%- assign form_id = 'ContactForm-' | append: section.id -%}
+
+<div
+  class="contact-page"
+  style="--contact-page-padding-top: {{ section.settings.padding-block-start }}px; --contact-page-padding-bottom: {{ section.settings.padding-block-end }}px;"
+>
+  <h1 class="contact-page__title">{{ section.settings.heading | default: page.title }}</h1>
+
+  <div class="contact-page__body">
+    <div class="contact-page__intro">
+      {%- if page.content != blank -%}
+        {{ page.content }}
+      {%- endif -%}
+    </div>
+
+    {%- form 'contact', id: form_id, class: 'contact-page__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p
+          class="contact-page__message"
+          tabindex="-1"
+          autofocus
+        >
+          {{- 'blocks.contact_form.post_success' | t -}}
+        </p>
+      {%- elsif form.errors -%}
+        <p
+          class="contact-page__message contact-page__message--error"
+          id="{{ form_id }}-error"
+          tabindex="-1"
+          autofocus
+        >
+          {{- form.errors.translated_fields.email | capitalize }}
+          {{ form.errors.messages.email -}}
+        </p>
+      {%- endif -%}
+
+      <label
+        class="visually-hidden"
+        for="{{ form_id }}-name"
+      >
+        {{- 'blocks.contact_form.name' | t -}}
+      </label>
+      <input
+        type="text"
+        id="{{ form_id }}-name"
+        class="contact-page__input"
+        autocomplete="name"
+        name="contact[name]"
+        value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+        placeholder="{{ 'blocks.contact_form.name' | t }}"
+      >
+
+      <label
+        class="visually-hidden"
+        for="{{ form_id }}-email"
+      >
+        {{- 'blocks.contact_form.email' | t -}}
+      </label>
+      <input
+        type="email"
+        id="{{ form_id }}-email"
+        class="contact-page__input"
+        autocomplete="email"
+        name="contact[email]"
+        spellcheck="false"
+        autocapitalize="off"
+        value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+        required
+        aria-required="true"
+        {% if form.errors contains 'email' %}
+          aria-invalid="true"
+          aria-describedby="{{ form_id }}-error"
+        {% endif %}
+        placeholder="{{ 'blocks.contact_form.email' | t }}"
+      >
+
+      {%- if section.settings.show_phone -%}
+        <label
+          class="visually-hidden"
+          for="{{ form_id }}-phone"
+        >
+          {{- 'blocks.contact_form.phone' | t -}}
+        </label>
+        <input
+          type="tel"
+          id="{{ form_id }}-phone"
+          class="contact-page__input"
+          autocomplete="tel"
+          name="contact[phone]"
+          value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+          placeholder="{{ 'blocks.contact_form.phone' | t }}"
+        >
+      {%- endif -%}
+
+      <label
+        class="visually-hidden"
+        for="{{ form_id }}-body"
+      >
+        {{- section.settings.message_label -}}
+      </label>
+      <textarea
+        rows="4"
+        id="{{ form_id }}-body"
+        class="contact-page__input contact-page__input--textarea"
+        name="contact[body]"
+        placeholder="{{ section.settings.message_label | escape }}"
+      >
+        {{- form.body -}}
+      </textarea>
+
+      <button
+        type="submit"
+        class="pink-button contact-page__submit"
+      >
+        {{- section.settings.button_label -}}
+      </button>
+    {%- endform -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .contact-page {
+    padding: var(--contact-page-padding-top) 20px var(--contact-page-padding-bottom);
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-weight: 700;
+  }
+
+  /* The site's display size, as on the producers list and the search bar. */
+  .contact-page__title {
+    margin: 0 0 40px;
+    font-family: var(--font-stack-heading);
+    font-size: clamp(2rem, 9.5vw, var(--type-size-display-mobile));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    @media screen and (min-width: 750px) {
+      margin-block-end: 80px;
+      font-size: min(var(--type-size-display), 6.5vw);
+    }
+  }
+
+  .contact-page__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+
+    /* Two halves, like the product page; the form starts on the centre line. */
+    @media screen and (min-width: 750px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+  }
+
+  /* The product page's statement size. */
+  .contact-page__intro {
+    max-width: 578px;
+    font-size: 1.5rem;
+    line-height: 1;
+
+    @media screen and (min-width: 750px) {
+      padding-inline-end: 20px;
+    }
+  }
+
+  .contact-page__intro > * {
+    margin: 0;
+  }
+
+  .contact-page__intro > * + * {
+    margin-block-start: 1em;
+  }
+
+  .contact-page__intro a {
+    color: inherit;
+  }
+
+  .contact-page__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Bold type on one underline; no box, radius or fill. The doubled class
+     outranks Horizon's input:not([type='checkbox'], …) border colour. */
+  .contact-page__input.contact-page__input {
+    width: 100%;
+    padding: 16px 0;
+    border: 0;
+    border-block-end: 2px solid var(--color-ink);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    appearance: none;
+  }
+
+  .contact-page__input::placeholder {
+    color: var(--color-sand);
+    opacity: 1;
+  }
+
+  /* Focus thickens the underline in pink rather than drawing a ring. */
+  .contact-page__input.contact-page__input:focus,
+  .contact-page__input.contact-page__input:focus-visible {
+    border-block-end-color: var(--color-brand-primary);
+    outline: none;
+    box-shadow: 0 2px 0 0 var(--color-brand-primary);
+  }
+
+  .contact-page__input[aria-invalid='true'] {
+    border-block-end-style: dashed;
+  }
+
+  .contact-page__input--textarea {
+    min-height: 6.5em;
+    line-height: 1.1;
+    resize: vertical;
+  }
+
+  .contact-page__submit {
+    margin-block-start: 40px;
+  }
+
+  .contact-page__message {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .contact-page__message--error {
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-underline-offset: 0.15em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Contact page",
+  "tag": "section",
+  "class": "contact-page-section",
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "Show phone field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message field label",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Send"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 150
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact page",
+      "category": "Custom modules"
+    }
+  ]
+}
+{% endschema %}
