@@ -3,7 +3,7 @@
   a tile filling the right half. Below 750px the shot moves above the info.
 
   The info runs brand, title and price, add to cart, statement, detail rows,
-  20px apart, on a two-column grid: the button and the detail labels take the
+  20px apart (more under the price and the statement), on a two-column grid: the button and the detail labels take the
   narrow first column, the detail values the second.
 
   The brand line is the custom.producer metafield (vendor as a fallback) and
@@ -193,10 +193,18 @@
     letter-spacing: 0;
   }
 
+  /* The design leaves more room under the price and under the statement than
+     the 20px between everything else: 60px before the button and 34px before
+     the detail rows (half the extra on phones). */
   .product-page__title {
     display: flex;
     flex-direction: column;
+    margin-block-end: 20px;
     text-transform: uppercase;
+
+    @media screen and (min-width: 750px) {
+      margin-block-end: 40px;
+    }
   }
 
   .product-page__compare-price {
@@ -206,6 +214,11 @@
 
   .product-page__statement {
     max-width: 578px;
+    margin-block-end: 7px;
+
+    @media screen and (min-width: 750px) {
+      margin-block-end: 14px;
+    }
   }
 
   .product-page__variants {
