@@ -87,7 +87,7 @@
         >
         {% render 'add-to-cart-button',
           add_to_cart_text: add_to_cart_text,
-          class: 'product-page__button',
+          class: 'pink-button product-page__button',
           can_add_to_cart: can_add_to_cart,
           show_icon: false,
           product: product
@@ -238,36 +238,10 @@
     display: block;
   }
 
-  .product-page__button.button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* The look is the shared pink button (snippets/pink-button.liquid). */
+  .product-page__form .product-page__button.button {
     width: 100%;
-    min-height: 0;
-    padding: 20px 10px;
-    border: 0;
-    border-radius: 0;
-    background-color: var(--color-brand-primary);
-    color: var(--color-ink);
-    font-family: var(--font-stack-areal);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-transform: uppercase;
-    white-space: nowrap;
-    box-shadow: none;
-    transition: background-color var(--animation-speed, 0.2s) var(--animation-easing, ease);
-  }
-
-  .product-page__button.button:not(:disabled):hover,
-  .product-page__button.button:focus-visible {
-    background-color: var(--color-ink);
-    color: var(--color-brand-primary);
-  }
-
-  .product-page__button.button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    min-width: 0;
   }
 
   .product-page__details {

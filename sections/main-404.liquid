@@ -1,195 +1,115 @@
-
-
-{% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
-  endif
-%}
+{% comment %}
+  Once Golden "page not found": a heading, a short message and the pink
+  button, centred like the empty cart. Shown on any URL that doesn't exist.
+{% endcomment %}
 
 <div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<div
-  class="
-    section section--{{ section.settings.section_width }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
-    {% if section.settings.section_height != "" %} {{ section.settings.section_height | prepend: "section--height-" }}{% endif %}
-  "
+  class="not-found"
+  style="--not-found-padding-top: {{ section.settings.padding-block-start }}px; --not-found-padding-bottom: {{ section.settings.padding-block-end }}px;"
 >
-  <div>
-    <div
-      class="
-        spacing-style
-        layout-panel-flex
-        layout-panel-flex--column
-        section-content-wrapper
-        mobile-column
-      "
-      style="
-        {% render 'layout-panel-style', settings: section.settings %}
-        {% render 'spacing-style', settings: section.settings %}
-      "
-    >
-      {% content_for 'blocks' %}
-    </div>
-  </div>
+  {%- if section.settings.heading != blank -%}
+    <h1 class="not-found__heading">{{ section.settings.heading }}</h1>
+  {%- endif -%}
+
+  {%- if section.settings.text != blank -%}
+    <p class="not-found__text">{{ section.settings.text }}</p>
+  {%- endif -%}
+
+  {%- if section.settings.button_label != blank -%}
+    {%- assign button_url = section.settings.button_link | default: routes.all_products_collection_url -%}
+    {% render 'pink-button', label: section.settings.button_label, url: button_url, class: 'not-found__button' %}
+  {%- endif -%}
 </div>
+
+{% stylesheet %}
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: var(--not-found-padding-top) 20px var(--not-found-padding-bottom);
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* The site's display size, as on the producers list and the search bar. */
+  .not-found__heading {
+    margin: 0;
+    font-family: var(--font-stack-heading);
+    font-size: clamp(2rem, 9.5vw, var(--type-size-display-mobile));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    @media screen and (min-width: 750px) {
+      font-size: min(var(--type-size-display), 6.5vw);
+    }
+  }
+
+  /* The product page's statement size. */
+  .not-found__text {
+    max-width: 578px;
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .not-found__button {
+    margin-block-start: 20px;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.404",
-  "class": "section-wrapper",
-  "blocks": [
-    {
-      "type": "@theme"
-    },
-    {
-      "type": "@app"
-    },
-    {
-      "type": "_divider"
-    }
-  ],
+  "tag": "section",
+  "class": "not-found-section",
   "settings": [
     {
-      "type": "select",
-      "id": "content_direction",
-      "label": "t:settings.direction",
-      "options": [
-        {
-          "value": "column",
-          "label": "t:options.vertical"
-        }
-      ],
-      "default": "column",
-      "visible_if": "{{ section.settings.horizontal_alignment_flex_direction_column == 'fake-value' }}"
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Page not found"
     },
     {
-      "type": "header",
-      "content": "t:content.layout"
+      "type": "text",
+      "id": "text",
+      "label": "Message",
+      "default": "The link may be incorrect, or the page has been removed."
     },
     {
-      "type": "select",
-      "id": "section_width",
-      "label": "t:settings.width",
-      "options": [
-        {
-          "value": "page-width",
-          "label": "t:options.page"
-        },
-        {
-          "value": "full-width",
-          "label": "t:options.full"
-        }
-      ],
-      "default": "page-width"
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Continue shopping"
     },
     {
-      "type": "select",
-      "id": "section_height",
-      "label": "t:settings.height",
-      "options": [
-        {
-          "value": "",
-          "label": "t:options.auto"
-        },
-        {
-          "value": "small",
-          "label": "t:options.small"
-        },
-        {
-          "value": "medium",
-          "label": "t:options.medium"
-        },
-        {
-          "value": "large",
-          "label": "t:options.large"
-        },
-        {
-          "value": "full-screen",
-          "label": "t:options.full_screen"
-        }
-      ],
-      "default": ""
-    },
-    {
-      "type": "select",
-      "id": "horizontal_alignment_flex_direction_column",
-      "label": "t:settings.alignment",
-      "options": [
-        {
-          "value": "flex-start",
-          "label": "t:options.direction_start"
-        },
-        {
-          "value": "center",
-          "label": "t:options.direction_center"
-        },
-        {
-          "value": "flex-end",
-          "label": "t:options.direction_end"
-        }
-      ],
-      "default": "center"
-    },
-    {
-      "type": "select",
-      "id": "vertical_alignment_flex_direction_column",
-      "label": "t:settings.position",
-      "options": [
-        {
-          "value": "flex-start",
-          "label": "t:options.top"
-        },
-        {
-          "value": "center",
-          "label": "t:options.center"
-        },
-        {
-          "value": "flex-end",
-          "label": "t:options.bottom"
-        }
-      ],
-      "default": "center"
-    },
-    {
-      "type": "range",
-      "id": "gap",
-      "label": "t:settings.gap",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 12
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:settings.background_color",
-      "placeholder": "t:settings.default"
-    },
-    {
-      "type": "header",
-      "content": "t:content.padding"
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "Leave empty for all products."
     },
     {
       "type": "range",
       "id": "padding-block-start",
-      "label": "t:settings.top",
+      "label": "t:settings.top_padding",
       "min": 0,
-      "max": 100,
-      "step": 1,
+      "max": 200,
+      "step": 2,
       "unit": "px",
-      "default": 0
+      "default": 120
     },
     {
       "type": "range",
       "id": "padding-block-end",
-      "label": "t:settings.bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
-      "max": 100,
-      "step": 1,
+      "max": 200,
+      "step": 2,
       "unit": "px",
-      "default": 0
+      "default": 150
     }
   ]
 }

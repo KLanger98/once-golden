@@ -1,0 +1,65 @@
+{%- doc -%}
+  The site's solid pink button: a pink block with small bold uppercase text
+  that inverts to black with pink text on hover. Used for the main action on a
+  page ("Add to cart", "Continue shopping"). Quieter actions use the
+  .text-button class in assets/base.css instead.
+
+  Renders a link. Anything that has to be a real <button> (the add to cart
+  form) takes the same look by adding the `pink-button` class itself.
+
+  @param {string} label - The button text
+  @param {string} url - Where the button goes
+  @param {string} [class] - Extra classes, for placing it in its parent
+
+  @example
+  {% render 'pink-button', label: 'Continue shopping', url: routes.all_products_collection_url %}
+{%- enddoc -%}
+
+<a
+  href="{{ url }}"
+  class="pink-button{% if class != blank %} {{ class }}{% endif %}"
+>
+  <span class="button-text">{{ label }}</span>
+</a>
+
+{% stylesheet %}
+  /* `.pink-button.button` outranks Horizon's own .button rules where the class
+     is added to a stock button. 221px is the button's width in the design. */
+  .pink-button,
+  .pink-button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: min(221px, 100%);
+    min-height: 0;
+    padding: 20px 10px;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--color-brand-primary);
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--animation-speed, 0.2s) var(--animation-easing, ease),
+      color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .pink-button:not(:disabled):hover,
+  .pink-button:focus-visible {
+    background-color: var(--color-ink);
+    color: var(--color-brand-primary);
+    outline: none;
+  }
+
+  .pink-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+{% endstylesheet %}
