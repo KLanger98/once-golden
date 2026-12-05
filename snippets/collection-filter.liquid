@@ -223,7 +223,7 @@
 
           if (tab instanceof HTMLElement) {
             const param = tab.dataset.filterTab ?? '';
-            this.show(tab.getAttribute('aria-expanded') === 'true' ? '' : param);
+            this.show(tab.getAttribute('aria-expanded') === 'true' ? '' : param, true);
           } else if (option) {
             const panel = option.closest('[data-filter-panel]');
             try {
@@ -232,8 +232,15 @@
           }
         };
 
-        /** @param {string} param - The filter to open, or '' to show "All" as current */
-        show(param) {
+        /**
+         * @param {string} param - The filter to open, or '' to show "All" as current
+         * @param {boolean} [animate] - Play the opening animation (clicks only,
+         *   not the tab restored on page load)
+         */
+        show(param, animate = false) {
+          const previous = this.querySelector('[data-filter-panel]:not([hidden])');
+          const previousHeight = previous instanceof HTMLElement ? previous.offsetHeight : 0;
+
           for (const tab of this.querySelectorAll('[data-filter-tab]')) {
             tab.setAttribute('aria-expanded', String(tab.getAttribute('data-filter-tab') === param));
           }
@@ -241,6 +248,47 @@
             panel.toggleAttribute('hidden', panel.getAttribute('data-filter-panel') !== param);
           }
           this.querySelector('[data-filter-all]')?.toggleAttribute('aria-current', !param);
+
+          const opened = this.querySelector('[data-filter-panel]:not([hidden])');
+          if (animate && opened instanceof HTMLElement && opened !== previous) {
+            this.#reveal(opened, previousHeight);
+          }
+        }
+
+        /**
+         * Opening animation: the panel grows open, pushing the products down,
+         * while its options fade and settle into place. When another panel was
+         * already open it grows from that panel's height, so switching tabs
+         * doesn't collapse the gap first.
+         *
+         * @param {HTMLElement} panel - The panel that was just shown
+         * @param {number} fromHeight - Height of the panel it replaces, or 0
+         */
+        #reveal(panel, fromHeight) {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+          const style = getComputedStyle(panel);
+          const timing = { duration: 450, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+          const from = { height: `${fromHeight}px`, overflow: 'hidden' };
+          const to = { height: `${panel.offsetHeight}px`, overflow: 'hidden' };
+
+          // Opening from closed also grows the space above and below the panel.
+          if (!fromHeight) {
+            Object.assign(from, { marginTop: '0px', marginBottom: '0px' });
+            Object.assign(to, { marginTop: style.marginTop, marginBottom: style.marginBottom });
+          }
+          panel.animate([from, to], timing);
+
+          const options = panel.querySelectorAll(':scope > li');
+          options.forEach((option, index) => {
+            option.animate(
+              [
+                { opacity: 0, transform: 'translateY(0.4em)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              { ...timing, delay: Math.min(index * 20, 300), fill: 'backwards' }
+            );
+          });
         }
       }
     );
