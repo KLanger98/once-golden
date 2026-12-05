@@ -127,7 +127,9 @@
     if (!header) return;
 
     const update = () => {
-      const height = `${header.offsetHeight}px`;
+      // The exact height, fractions included: offsetHeight rounds, which left
+      // a hairline of page background between the header and a hero under it.
+      const height = `${header.getBoundingClientRect().height}px`;
       document.body.style.setProperty('--header-height', height);
       document.body.style.setProperty('--header-group-height', height);
     };
