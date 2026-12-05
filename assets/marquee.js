@@ -153,17 +153,19 @@ class MarqueeComponent extends Component {
   }
 
   #handleResize = debounce(async () => {
-    const { marqueeItems } = this.refs;
-    const { newNumberOfCopies, isHorizontalResize } = await this.#queryNumberOfCopies();
+    // Horizon read a `newNumberOfCopies` key that #queryNumberOfCopies never
+    // returns, so every resize set the speed to NaN and the marquee stopped.
+    const { numberOfCopies: newNumberOfCopies, isHorizontalResize } = await this.#queryNumberOfCopies();
 
     // opt out of marquee manipulation on vertical resizes
     if (!isHorizontalResize) return;
 
-    const currentNumberOfCopies = marqueeItems.length;
+    const currentNumberOfCopies = this.refs.content.children.length;
     const speed = this.#calculateSpeed(newNumberOfCopies);
 
     if (newNumberOfCopies > currentNumberOfCopies) {
-      this.#addRepeatedItems(newNumberOfCopies - currentNumberOfCopies);
+      // #addRepeatedItems adds one fewer than it is given (it counts the original).
+      this.#addRepeatedItems(newNumberOfCopies - currentNumberOfCopies + 1);
     } else if (newNumberOfCopies < currentNumberOfCopies) {
       this.#removeRepeatedItems(currentNumberOfCopies - newNumberOfCopies);
     }
