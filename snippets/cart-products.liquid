@@ -470,6 +470,48 @@
     text-align: center;
   }
 
+  /* Empty cart type. The cart page mirrors the "page not found" message
+     (sections/main-404.liquid): display-size heading, 24px bold line, pink
+     button. The drawer is narrow, so it steps down to 24px and 14px. */
+  .cart-page--empty .cart-title h1 {
+    font-family: var(--font-stack-heading);
+    font-size: clamp(2rem, 9.5vw, var(--type-size-display-mobile));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    @media screen and (min-width: 750px) {
+      font-size: min(var(--type-size-display), 6.5vw);
+    }
+  }
+
+  .cart-page--empty .cart-items__wrapper > p,
+  .cart-drawer--empty .theme-drawer__title {
+    margin: 0;
+    font-family: var(--font-stack-areal);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .cart-page--empty .cart-items__wrapper > p {
+    max-width: 578px;
+  }
+
+  /* 40px from the line above to the button, as on the 404. */
+  .cart-page--empty .cart-items__empty-button {
+    margin-block-start: 40px;
+  }
+
+  .cart-items__wrapper--drawer-empty > p {
+    margin: 10px 0 0;
+    font-family: var(--font-stack-areal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
   .cart-items__table {
     width: 100%;
     border-spacing: 0;
