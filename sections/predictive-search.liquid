@@ -77,8 +77,8 @@
             %}
           {% endif %}
         {%- else -%}
-          <p class="predictive-search-results__no-results">
-            {{ 'content.search_results_no_results' | t: terms: predictive_search.terms }}
+          <p class="search-no-results predictive-search-results__no-results">
+            {{ 'content.search_results_no_results_check_spelling' | t: terms: predictive_search.terms }}
           </p>
         {% endif %}
       {% else %}

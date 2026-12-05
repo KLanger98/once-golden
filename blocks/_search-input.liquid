@@ -57,7 +57,7 @@
   </search-page-input-component>
 
   {% if search.results.size == 0 and search.terms != blank %}
-    <div class="search-results__no-results">
+    <div class="search-no-results search-results__no-results">
       <p>
         {{ 'content.search_results_no_results_check_spelling' | t: terms: search.terms }}
       </p>
@@ -90,10 +90,6 @@
     display: flex;
     flex-direction: column;
     align-items: var(--horizontal-alignment);
-  }
-
-  .search-results__no-results {
-    opacity: var(--opacity-subdued-text);
   }
 
   search-page-input-component {

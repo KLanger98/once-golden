@@ -981,6 +981,29 @@ p:not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)):ho
 }
 
 /*
+ * "No results" message, shared by the search page and the header search
+ * overlay so the two read the same: the site's 24px bold statement type, left
+ * aligned under the search bar. The parent supplies the side inset.
+ */
+/* The doubled class outranks Horizon's centred overlay message. */
+.search-no-results,
+.search-no-results.search-no-results:last-child {
+  max-width: 578px;
+  margin: 20px 0 0;
+  color: var(--color-foreground);
+  font-family: var(--font-stack-areal);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: start;
+  opacity: 1;
+}
+
+.search-no-results > p {
+  margin: 0;
+}
+
+/*
  * Text button: the site's standard small action ("Close", "Clear",
  * "Continue shopping"). Set like the header nav links, with the same inverted
  * block on hover. Use this class rather than restyling per component.
