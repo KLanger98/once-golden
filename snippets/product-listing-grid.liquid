@@ -66,6 +66,13 @@
   {%- endif -%}
 </div>
 
+{%- comment -%} Random cards show their hover state as they scroll past. {%- endcomment -%}
+<script
+  type="module"
+  src="{{ 'listing-card-reveal.js' | asset_url }}"
+  fetchpriority="low"
+></script>
+
 {% stylesheet %}
   /* The <results-list> around the grid on the collection and search pages.
      Moved here from Horizon's product-grid snippet, which neither page

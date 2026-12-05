@@ -149,6 +149,26 @@
     }
   }
 
+  /* .is-revealed is set by assets/listing-card-reveal.js on a few random
+     cards as they scroll through the middle of the screen. It sits outside
+     the hover query so touch screens get it too. */
+  .listing-card--has-hover.is-revealed .listing-card__hover {
+    opacity: 1;
+  }
+
+  .listing-card--has-hover.is-revealed .listing-card__image {
+    filter: blur(2px);
+  }
+
+  /* Scroll reveals snap in quickly and ease back out. */
+  .listing-card[data-scroll-reveal] :is(.listing-card__hover, .listing-card__image) {
+    transition-duration: 0.4s;
+  }
+
+  .listing-card[data-scroll-reveal].is-revealed :is(.listing-card__hover, .listing-card__image) {
+    transition-duration: 0.1s;
+  }
+
   .listing-card__details {
     display: flex;
     flex-direction: column;
