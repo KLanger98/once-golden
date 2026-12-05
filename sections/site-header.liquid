@@ -278,10 +278,27 @@
       /* Clears the header row, plus the marquee bar when the page isn't scrolled. */
       padding: calc(var(--header-height, 60px) + 48px) var(--grid-margin) var(--grid-margin);
 
-      /* No panel behind the links: they sit over the page and take the same
-         difference blend as the header row. */
+      /* No panel behind the links: they sit over the page as solid blocks
+         (see below). */
       font-size: var(--type-size-h1-mobile);
       overflow-y: auto;
+    }
+
+    /* Open menu: no blend. Over a busy page blended text is hard to read, so
+       every link in the header shows its hover state as its resting state — a
+       black block with white text. Hover and the current page then flip to
+       white with black text, through the --hover-invert-* values above. */
+    .shopify-section:has(> .site-header .site-header__menu-toggle[open]) {
+      mix-blend-mode: normal;
+    }
+
+    /* Close keeps focus after it is tapped, so it stays a black block. */
+    .site-header__menu-toggle[open] > summary.site-header__link,
+    .site-header:has(.site-header__menu-toggle[open])
+      .site-header__link:not(:hover, :focus-visible, [aria-current='page']) {
+      background-color: var(--color-ink);
+      box-shadow: 0 0 0 0.08em var(--color-ink);
+      color: var(--color-white);
     }
   }
 {% endstylesheet %}
