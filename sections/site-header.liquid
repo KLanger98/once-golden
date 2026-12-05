@@ -165,11 +165,6 @@
     mix-blend-mode: difference;
   }
 
-  /* The open mobile menu is a solid panel, so stop inverting it. */
-  .shopify-section:has(> .site-header .site-header__menu-toggle[open]) {
-    mix-blend-mode: normal;
-  }
-
   .site-header {
     /* 40px at the design's 32px type; in em so it shrinks with the type. */
     --site-header-gap: 1.25em;
@@ -259,10 +254,6 @@
   }
 
   @media screen and (max-width: 989px) {
-    .site-header:has(.site-header__menu-toggle[open]) {
-      color: var(--color-ink);
-    }
-
     .site-header__menu-toggle {
       position: relative;
       z-index: 1;
@@ -286,7 +277,9 @@
       gap: 12px;
       /* Clears the header row, plus the marquee bar when the page isn't scrolled. */
       padding: calc(var(--header-height, 60px) + 48px) var(--grid-margin) var(--grid-margin);
-      background-color: var(--color-white);
+
+      /* No panel behind the links: they sit over the page and take the same
+         difference blend as the header row. */
       font-size: var(--type-size-h1-mobile);
       overflow-y: auto;
     }
