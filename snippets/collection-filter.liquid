@@ -337,6 +337,10 @@
     white-space: nowrap;
     cursor: pointer;
     transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+
+    /* The tabs are buttons, which clip by default. At line-height 1 the box
+       is only as tall as the type, so that cut the tails off g and y. */
+    overflow: visible;
   }
 
   /* Sort sits at the far right of the tab row. */
