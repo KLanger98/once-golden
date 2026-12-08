@@ -87,6 +87,11 @@
     }
   }
 
+  /* The display values above would otherwise beat the hidden attribute. */
+  .product-grid-container[hidden] {
+    display: none;
+  }
+
   .listing-grid-wrapper {
     grid-column: 1 / -1;
   }

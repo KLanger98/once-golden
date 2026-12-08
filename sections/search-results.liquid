@@ -20,6 +20,10 @@
 
 <results-list
   class="section product-grid-container spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% comment %} Nothing to list: no padding either, so the no-results message above sets the spacing. {% endcomment %}
+  {% if search.performed and search.results_count == 0 %}
+    hidden
+  {% endif %}
   style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
   section-id="{{ section.id }}"
   infinite-scroll="{{ section.settings.enable_infinite_scroll }}"

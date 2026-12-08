@@ -6,33 +6,104 @@
   endif
 %}
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<div class="section section--page-width{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
+{%- comment -%}
+  A search that finds nothing replaces the heading and search bar with one
+  centred message and a button back to the shop. Text and link are section
+  settings.
+{%- endcomment -%}
+{% if search.performed and search.results_count == 0 %}
   <div
-    class="spacing-style search-page__header"
-    style="
-      --horizontal-alignment: {{ section.settings.alignment }};
-      {% render 'spacing-style', settings: section.settings %}
-    "
+    class="search-empty"
+    role="status"
   >
-    {% assign heading_text = 'content.search' | t %}
+    <p class="search-empty__text">
+      {%- if section.settings.no_results_heading != blank -%}
+        <span>{{ section.settings.no_results_heading | escape }}</span>
+      {%- endif -%}
+      {%- if section.settings.no_results_text != blank -%}
+        <span>{{ section.settings.no_results_text | escape }}</span>
+      {%- endif -%}
+      <span class="visually-hidden">
+        {{- 'accessibility.search_results_no_results' | t: query: search.terms -}}
+      </span>
+    </p>
 
-    {% if search.performed %}
-      {% assign heading_text = 'content.search_results' | t %}
-    {% endif %}
-
-    {% capture heading_text %}
-      <h3>{{ heading_text }}</h3>
-    {% endcapture %}
-
-    {% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}
-    {% content_for 'block', id: 'search', type: '_search-input' %}
+    {%- if section.settings.no_results_button_label != blank -%}
+      {%- assign button_url = section.settings.no_results_button_link | default: routes.all_products_collection_url -%}
+      {% render 'pink-button',
+        label: section.settings.no_results_button_label,
+        url: button_url,
+        class: 'search-empty__button'
+      %}
+    {%- endif -%}
   </div>
-</div>
+{% else %}
+  <div
+    class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  ></div>
+  <div class="section section--page-width{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
+    <div
+      class="spacing-style search-page__header"
+      style="
+        --horizontal-alignment: {{ section.settings.alignment }};
+        {% render 'spacing-style', settings: section.settings %}
+      "
+    >
+      {% assign heading_text = 'content.search' | t %}
+
+      {% if search.performed %}
+        {% assign heading_text = 'content.search_results' | t %}
+      {% endif %}
+
+      {% capture heading_text %}
+        <h3>{{ heading_text }}</h3>
+      {% endcapture %}
+
+      {% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}
+      {% content_for 'block', id: 'search', type: '_search-input' %}
+    </div>
+  </div>
+{% endif %}
 
 {% stylesheet %}
+  /* No results: the message sits in an otherwise empty page, 320px below the
+     nav row and 260px above the banner at the design width. */
+  .search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    padding: clamp(110px, 22.2vw, 320px) var(--grid-margin, 20px) clamp(96px, 18vw, 260px);
+    text-align: center;
+  }
+
+  .search-empty__text {
+    max-width: 766px;
+    margin: 0;
+    color: #2b2b2b;
+    font-family: var(--font-stack-areal);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+
+    @media screen and (min-width: 750px) {
+      font-size: 2rem;
+    }
+  }
+
+  /* Each sentence on its own line, as in the design. */
+  .search-empty__text > span:not(.visually-hidden) {
+    display: block;
+  }
+
+  /* 320px wide in the design; the shared pink button is 221px elsewhere. */
+  .search-empty .search-empty__button {
+    width: 320px;
+    max-width: 100%;
+    text-transform: uppercase;
+  }
+
   /* Full width with the site's 20px inset, so the large search input
      (blocks/_search-input.liquid) lines up with the nav like the header's
      search overlay does. */
@@ -52,6 +123,34 @@
 {
   "name": "t:names.search",
   "settings": [
+    {
+      "type": "header",
+      "content": "No results"
+    },
+    {
+      "type": "text",
+      "id": "no_results_heading",
+      "label": "First line",
+      "default": "That’s not on the shelf. Yet."
+    },
+    {
+      "type": "text",
+      "id": "no_results_text",
+      "label": "Second line",
+      "default": "Try another spelling, or have a look at what we do have."
+    },
+    {
+      "type": "text",
+      "id": "no_results_button_label",
+      "label": "Button label",
+      "default": "Collections"
+    },
+    {
+      "type": "url",
+      "id": "no_results_button_link",
+      "label": "Button link",
+      "info": "Leave empty to link to all products."
+    },
     {
       "type": "select",
       "id": "alignment",
