@@ -31,6 +31,11 @@ CATEGORY_FIXES = {
     'Rum/ Cane Spirit': 'Rum/Cane Spirit',
     'Tequila/ Mezcal': 'Tequila/Mezcal',
 }
+# Stand-ins until the client supplies real prices and product shots.
+# The image is the existing "Doom Juice Weiss 2025" product shot.
+PLACEHOLDER_PRICE = '20.00'
+PLACEHOLDER_IMAGE = 'https://cdn.shopify.com/s/files/1/0858/3659/5448/files/juice.png?v=1792891482'
+
 # Allowed values of the custom.badge metafield.
 BADGES = ('New', 'Limited', 'Staff Pick', 'Back in Stock')
 VENDOR_FIXES = {'Nosferatu': 'Nosferatu Distillery'}
@@ -119,10 +124,11 @@ def main(src, out):
                 'Variant SKU': '',
                 'Variant Inventory Policy': 'deny',
                 'Variant Fulfillment Service': 'manual',
-                'Variant Price': '',
+                'Variant Price': PLACEHOLDER_PRICE,
                 'Variant Requires Shipping': 'TRUE',
                 'Variant Taxable': 'TRUE',
-                'Image Src': '',
+                'Image Src': PLACEHOLDER_IMAGE,
+                'Image Position': '1',
                 'Status': 'draft',
                 MF['sounds_like']: r['Sounds like'],
                 MF['badge']: badge,
@@ -154,7 +160,8 @@ def main(src, out):
         print(f'{len(entries)} {kind} entries')
     blank = lambda col: sum(1 for r in rows if not r[col])
     print(f'missing: ABV {blank(MF["alcohol"])}, size {blank(MF["size"])}, '
-          f'what-is-it {blank(MF["what_is_it"])}, price {blank("Variant Price")}')
+          f'what-is-it {blank(MF["what_is_it"])}')
+    print(f'placeholder price {PLACEHOLDER_PRICE} and placeholder image on all {len(rows)} products')
     print('\n'.join(notes))
 
 
