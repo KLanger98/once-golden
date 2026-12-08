@@ -643,6 +643,13 @@
     margin-block-start: calc(var(--header-height, 0px) * -1);
   }
 
+  /* The marquee bar (snippets/marquee-bar.liquid) sits above the header in
+     normal flow, so with it on a first-section hero starts that far down the
+     viewport. Take the bar's height off so the hero still ends at the fold. */
+  .marquee-bar ~ * .hero-wrapper:first-child {
+    --hero-height-offset: var(--marquee-bar-height, 0px);
+  }
+
   .hero {
     position: relative;
     min-height: calc(var(--hero-min-height) - var(--hero-height-offset));
@@ -714,7 +721,7 @@
   .hero__media {
     height: 100%;
     width: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center center;
     overflow: hidden;
     position: relative;
@@ -867,8 +874,6 @@
   }
 
   .hero__intro-text {
-    /* 1300px of the 1440px design width. */
-    max-width: 1300px;
     font-family: var(--font-stack-heading);
     font-size: var(--type-size-h3);
     font-weight: 700;

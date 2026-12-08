@@ -60,12 +60,20 @@
 {%- endif -%}
 
 {% stylesheet %}
+  :root {
+    /* 10px padding top and bottom plus one line of 0.875rem / 1.1 text. A fixed
+       height so a first-section hero can subtract the bar from the viewport in
+       CSS alone (sections/hero.liquid), with nothing to measure before paint. */
+    --marquee-bar-height: calc(20px + 0.875rem * 1.1);
+  }
+
   .marquee-bar {
     --marquee-bar-gap: 20px;
 
     display: block;
     flex-shrink: 0; /* .page-wrapper is a flex column; overflow: hidden would let it collapse */
     width: 100%;
+    height: var(--marquee-bar-height);
     overflow: hidden;
     padding-block: 10px;
     background-color: var(--marquee-bar-background);
