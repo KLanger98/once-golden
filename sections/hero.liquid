@@ -728,6 +728,25 @@
     z-index: var(--layer-base);
   }
 
+  /* Fit to the width, pinned to the bottom. The image or video always spans
+     the hero edge to edge at its own proportions and sits on the bottom
+     edge. If that makes it taller than the hero, the extra is cut off the
+     top; if shorter, the hero's background shows above it. Every image and
+     video sits in a holder (a <picture> or .hero__media-wrapper), which is
+     the box that does the pinning and the clipping. Heroes sized by their
+     media (no blocks, auto height) are left alone. */
+  .hero:not(.hero--no-blocks-auto-height) :is(picture.hero__media, .hero__media-wrapper) {
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .hero:not(.hero--no-blocks-auto-height) :is(picture.hero__media, .hero__media-wrapper) > .hero__media {
+    flex: none;
+    width: 100%;
+    height: auto;
+  }
+
   /* Mobile/Desktop media visibility */
 
   .hero__media-wrapper--mobile {
