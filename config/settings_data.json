@@ -9,8 +9,6 @@
  */
 {
   "current": {
-    "page_transition_enabled": false,
-    "transition_to_main_product": false,
     "logo_height": 36,
     "logo_height_mobile": 28,
     "page_text_color": "{{ settings.color_palette.foreground }}",
@@ -45,7 +43,9 @@
     "type_case_h6": "uppercase",
     "page_background_color": "{{ settings.color_palette.background }}",
     "page_width": "wide",
-    "product_card_hover_image": "shopify://shop_images/On_Fire_What_GIF.gif",
+    "product_card_hover_video": "shopify://files/videos/hover-loop.mp4",
+    "page_transition_enabled": false,
+    "transition_to_main_product": false,
     "card_hover_effect": "subtle-zoom",
     "badge_position": "top-left",
     "badge_corner_radius": 2,
