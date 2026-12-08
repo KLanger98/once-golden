@@ -77,7 +77,7 @@
               aria-haspopup="listbox"
               aria-autocomplete="list"
               autocomplete="off"
-              placeholder="{{ 'content.search_input_placeholder' | t }}"
+              placeholder="{{ settings.search_overlay_placeholder | default: 'Search the shelves...' | escape }}"
               ref="searchInput"
               on:input="/search"
               on:keydown="/onSearchKeyDown"
@@ -87,9 +87,6 @@
               type="hidden"
               value="last"
             >
-            <span class="svg-wrapper predictive-search__icon">
-              {{ 'icon-search.svg' | inline_asset_content }}
-            </span>
             <button
               type="button"
               class="text-button predictive-search__clear"
@@ -102,12 +99,12 @@
           </div>
           <button
             type="button"
-            class="text-button predictive-search__close"
+            class="button-unstyled predictive-search__close"
             aria-label="{{ 'accessibility.close_dialog' | t }}"
             on:click="dialog-component/closeDialog"
             ref="closeModalButton"
           >
-            {{- 'actions.close' | t -}}
+            {{- 'actions.close' | t | downcase }} x
           </button>
         </div>
 
@@ -138,71 +135,6 @@
     </predictive-search-component>
   </dialog>
 </dialog-component>
-
-{%- comment -%}
-  The one blur layer for the open search: it covers the page from the top of
-  the nav down, behind both the nav and the search dialog, so the blur and
-  wash are identical under each. The dialog cannot do this itself because it
-  sits in the browser's top layer, above the nav.
-{%- endcomment -%}
-<div
-  class="search-blur"
-  aria-hidden="true"
-></div>
-
-<script>
-  /*
-    Keeps the nav visible and usable while the search overlay is open.
-    1. On open, measures the nav's bottom edge so the overlay starts below it.
-    2. A modal dialog makes the rest of the page unclickable, so a click on the
-       nav only closes the search. This replays that click on the nav item once
-       the search has closed, so one click still takes you there.
-  */
-  (() => {
-    const component = document.getElementById('search-modal');
-    const dialog = component?.querySelector('dialog');
-    if (!component || !dialog) return;
-
-    const setTop = () => {
-      const rect = document.querySelector('.site-header')?.getBoundingClientRect();
-      const top = rect ? Math.max(0, rect.top) : 0;
-      const bottom = rect ? Math.max(0, rect.bottom) : 0;
-      dialog.style.setProperty('--search-overlay-top', `${bottom}px`);
-      // The blur layer starts at the top of the nav.
-      document.documentElement.style.setProperty('--search-nav-top', `${top}px`);
-    };
-
-    // Where the nav was clicked while the search was open, if it was.
-    let navClick = null;
-
-    component.addEventListener('dialog:open', () => {
-      navClick = null;
-      setTop();
-    });
-
-    window.addEventListener('resize', () => {
-      if (dialog.open) setTop();
-    });
-
-    dialog.addEventListener('click', (event) => {
-      if (event.target !== dialog) return;
-      if (event.clientY >= dialog.getBoundingClientRect().top) return;
-      navClick = { x: event.clientX, y: event.clientY };
-    });
-
-    component.addEventListener('dialog:close', () => {
-      if (!navClick) return;
-      const { x, y } = navClick;
-      navClick = null;
-
-      const target = document.elementFromPoint(x, y)?.closest('.site-header :is(a, button, summary)');
-      if (!(target instanceof HTMLElement)) return;
-      // The Search button would only reopen what was just closed.
-      if (target.getAttribute('on:click')?.includes('search-modal')) return;
-      target.click();
-    });
-  })();
-</script>
 
 {% stylesheet %}
   /* Search modal style */
@@ -571,25 +503,22 @@
 
   /*
    * Search overlay.
-   * The dialog covers everything below the nav, with one large input across
-   * the top and results listed underneath; .search-blur blurs the page behind
-   * both it and the nav. The
-   * nav stays visible above it; --search-overlay-top is the nav's bottom edge,
-   * measured by the script in this snippet each time the search opens. These rules
-   * restyle Horizon's search modal rather than replace it, so its predictive
-   * search behaviour is untouched; each selector is prefixed with .search-modal
-   * to outrank the stock rules above and in predictive-search-styles.
+   * The dialog fills the whole screen, nav included, on a pink-to-white
+   * wash. One row runs across the top: the search input on the left and
+   * "close x" on the right, both in the nav's type. Results list underneath
+   * and scroll inside the overlay. These rules restyle Horizon's search modal
+   * rather than replace it, so its predictive search behaviour is untouched;
+   * each selector is prefixed with .search-modal to outrank the stock rules
+   * above and in predictive-search-styles.
    */
   .search-modal .search-modal__content.dialog-modal {
     --search-overlay-inset: var(--grid-margin, 20px);
 
-    --search-overlay-top: var(--header-height, 0px);
-
     position: fixed;
-    inset: var(--search-overlay-top) 0 0;
+    inset: 0;
     width: 100dvw;
     max-width: none;
-    height: calc(100dvh - var(--search-overlay-top));
+    height: 100dvh;
     max-height: none;
     margin: 0;
     padding: 0;
@@ -597,36 +526,15 @@
     border-radius: 0;
     box-shadow: none;
     overflow: hidden;
-    background: transparent;
+    background: linear-gradient(to bottom, var(--color-brand-primary), var(--color-white));
+    color: var(--color-ink);
 
     @media screen and (min-width: 750px) {
       --search-overlay-inset: 20px;
     }
   }
 
-  /* The blur and wash for the whole open search. One step below the nav's
-     z-index so the nav's difference blend still reads against it; the dialog
-     above is transparent and only holds the input and results. */
-  .search-blur {
-    position: fixed;
-    inset: var(--search-nav-top, 0px) 0 0;
-    z-index: calc(var(--layer-menu-drawer) - 1);
-    background: rgb(var(--color-background-rgb) / 0.6);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 200ms var(--ease-out-quad), visibility 200ms;
-  }
-
-  html:has(#search-modal dialog[open]:not(.dialog-closing)) .search-blur {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  /* .search-blur does the blurring, so the native backdrop is left clear and
-     the nav above the overlay shows through. */
+  /* The dialog covers the page itself, so the native backdrop is left clear. */
   .search-modal .search-modal__content.dialog-modal::backdrop {
     background: none;
     -webkit-backdrop-filter: none;
@@ -674,16 +582,27 @@
     height: 100%;
   }
 
-  /* Top row: the large input, its icon, then Clear and Close. */
+  /* Top row: the input on the left, "close x" on the right. 32px at the
+     design width, the same step down on small screens as the nav. */
   .search-modal .dialog-modal .predictive-search-form__header {
     position: static;
+    align-items: center;
+    justify-content: space-between;
     gap: 20px;
     padding: 20px var(--search-overlay-inset);
     border: 0;
     border-radius: 0;
     background: transparent;
-    font-family: var(--font-stack-heading);
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-size: 1.25rem;
     font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+
+    @media screen and (min-width: 750px) {
+      font-size: 2rem;
+    }
   }
 
   /* Drops the stock divider drawn beside the Clear button. The :has() matches
@@ -697,7 +616,9 @@
   }
 
   .search-modal .dialog-modal .predictive-search-form__header-inner {
-    gap: 16px;
+    flex: 1;
+    min-width: 0;
+    gap: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -706,41 +627,38 @@
   .search-modal input.search-input {
     padding: 0;
     border-radius: 0;
-    font-family: inherit;
-    font-size: clamp(2.5rem, 11vw, var(--type-size-display-mobile, 3rem));
-    font-weight: inherit;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-
-    @media screen and (min-width: 750px) {
-      font-size: min(var(--type-size-display, 4.5rem), 6.5vw);
-    }
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
   }
 
   .search-modal input.search-input::placeholder {
-    color: var(--color-foreground);
+    color: var(--color-ink);
     opacity: 1;
   }
 
-  .search-modal .predictive-search__icon {
-    position: static;
-    order: 1;
-    flex: none;
-    width: auto;
-    height: auto;
-    color: var(--color-foreground);
+  /* The design has no Clear control; the button stays in the markup because
+     predictive-search.js expects it. */
+  .search-modal .predictive-search__clear {
+    display: none;
   }
 
-  .search-modal .predictive-search__icon > svg {
-    width: clamp(1.75rem, 4vw, 3rem);
-    height: clamp(1.75rem, 4vw, 3rem);
-  }
-
-  /* Clear and Close are .text-button (base.css); only their place in the
-     row is set here. */
-  .search-modal .predictive-search__clear,
   .search-modal .predictive-search__close {
     flex: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* Hover is the site's inverted block, as on the nav. */
+  .search-modal .predictive-search__close:is(:hover, :focus-visible) {
+    background-color: var(--color-ink);
+    box-shadow: 0 0 0 0.08em var(--color-ink);
+    color: var(--color-white);
+    outline: none;
   }
 
   /* Results fill the rest of the overlay and scroll inside it. */

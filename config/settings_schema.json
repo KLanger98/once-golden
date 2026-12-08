@@ -1969,6 +1969,13 @@
     "name": "t:names.search",
     "settings": [
       {
+        "type": "text",
+        "id": "search_overlay_placeholder",
+        "label": "Search overlay placeholder",
+        "info": "The prompt shown in the header search before anything is typed.",
+        "default": "Search the shelves..."
+      },
+      {
         "type": "collection",
         "id": "empty_state_collection",
         "label": "t:settings.empty_state_collection",
