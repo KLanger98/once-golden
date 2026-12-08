@@ -1,6 +1,11 @@
 {%- doc -%}
   Renders pagination controls with previous/next navigation and page numbers.
 
+  Styled like the rest of the site's text links: "Prev" and "Next" as words,
+  everything in the header's bold type, and the inverted block from
+  .text-button (assets/base.css) on hover. The current page shows that block
+  all the time.
+
   @param {object} paginate - The paginate object
   @param {string} [ref] - Component reference attribute for the pagination nav element
   @param {string} [on_click_handler] - Component function to handle pagination clicks.
@@ -34,21 +39,19 @@
           {%- assign prev_params = paginate.previous.url | split: '?' | last -%}
           <a
             href="{{ paginate.previous.url }}"
-            aria-label="{{ 'content.pagination.previous' | t }}"
-            class="pagination__link pagination__link--arrow"
+            class="pagination__link pagination__link--word text-button"
             {% if on_click_handler != blank %}
               on:click="{{ on_click_handler }}?{{ prev_params }}"
             {% endif %}
           >
-            {{ 'icon-chevron-left.svg' | inline_asset_content }}
+            {{ 'content.pagination.previous' | t }}
           </a>
         {%- else -%}
           <span
-            aria-label="{{ 'content.pagination.previous' | t }}"
-            class="pagination__link pagination__link--arrow pagination__link--disabled"
+            class="pagination__link pagination__link--word pagination__link--disabled text-button"
             aria-disabled="true"
           >
-            {{ 'icon-chevron-left.svg' | inline_asset_content }}
+            {{ 'content.pagination.previous' | t }}
           </span>
         {%- endif -%}
       </li>
@@ -84,7 +87,7 @@
               assign last_visible_plus_one = last_visible_page | plus: 1
               if last_visible_page > 0 and page_number > last_visible_plus_one and just_saw_ellipsis == false
                 echo '<li class="pagination__item pagination__item--mobile-only pagination__item--gap">'
-                echo '<span class="pagination__link pagination__link--gap" aria-hidden="true">&hellip;</span>'
+                echo '<span class="pagination__link pagination__link--gap text-button" aria-hidden="true">&hellip;</span>'
                 echo '</li>'
               endif
               assign last_visible_page = page_number
@@ -108,7 +111,7 @@
             <a
               href="{{ part.url }}"
               aria-label="{{ 'content.pagination.page' | t: page: part.title }}"
-              class="pagination__link pagination__link--page"
+              class="pagination__link pagination__link--page text-button"
               {% if on_click_handler != blank %}
                 on:click="{{ on_click_handler }}?{{ part_params }}"
               {% endif %}
@@ -118,13 +121,13 @@
           {%- else -%}
             {%- if part.title == '&hellip;' -%}
               <span
-                class="pagination__link pagination__link--gap"
+                class="pagination__link pagination__link--gap text-button"
                 aria-hidden="true"
                 >&hellip;</span
               >
             {%- else -%}
               <span
-                class="pagination__link pagination__link--page pagination__link--current"
+                class="pagination__link pagination__link--page pagination__link--current text-button"
                 aria-current="page"
               >
                 {{- part.title -}}
@@ -139,21 +142,19 @@
           {%- assign next_params = paginate.next.url | split: '?' | last -%}
           <a
             href="{{ paginate.next.url }}"
-            aria-label="{{ 'content.pagination.next' | t }}"
-            class="pagination__link pagination__link--arrow"
+            class="pagination__link pagination__link--word text-button"
             {% if on_click_handler != blank %}
               on:click="{{ on_click_handler }}?{{ next_params }}"
             {% endif %}
           >
-            {{ 'icon-chevron-right.svg' | inline_asset_content }}
+            {{ 'content.pagination.next' | t }}
           </a>
         {%- else -%}
           <span
-            aria-label="{{ 'content.pagination.next' | t }}"
-            class="pagination__link pagination__link--arrow pagination__link--disabled"
+            class="pagination__link pagination__link--word pagination__link--disabled text-button"
             aria-disabled="true"
           >
-            {{ 'icon-chevron-right.svg' | inline_asset_content }}
+            {{ 'content.pagination.next' | t }}
           </span>
         {%- endif -%}
       </li>
@@ -162,212 +163,78 @@
 {%- endif -%}
 
 {% stylesheet %}
+  /* One full-width row of text links: Prev on the left margin, Next on the
+     right, the page numbers centred between them. Type and hover come from
+     .text-button; this only lays them out and marks the current and
+     unavailable ones. */
   .pagination {
-    --pagination-size: 36px;
-    --pagination-inset: 2px;
-    --pagination-radius: 6;
+    padding: 40px var(--grid-margin, 20px);
 
-    display: flex;
-    justify-content: center;
-    padding: var(--padding-xl) var(--padding-sm);
-    margin-top: var(--padding-xl);
-    position: relative;
-    isolation: isolate;
+    @media screen and (min-width: 750px) {
+      padding: 60px 20px;
+    }
   }
 
   .pagination__list {
+    /* Between numbers, the header's spacing: 40px at its 32px type,
+       shrinking with it. */
     display: flex;
-    gap: 0;
     align-items: center;
-    list-style: none;
+    gap: 16px;
     margin: 0;
     padding: 0;
-    position: relative;
+    list-style: none;
+    font-size: 1.25rem;
+
+    @media screen and (min-width: 990px) {
+      gap: 1.25em;
+      font-size: min(2rem, 2.25vw);
+    }
   }
 
   .pagination__item {
-    width: var(--pagination-size);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-  }
-
-  .pagination__link {
-    display: grid;
-    place-items: center;
-    color: var(--color-foreground);
-    text-decoration: none;
-    width: 100%;
-    height: 100%;
-    user-select: none;
-    position: relative;
-    outline-color: var(--color-foreground);
-    -webkit-tap-highlight-color: transparent;
-    font-size: var(--font-size--md);
-    font-weight: var(--font-weight-normal);
-    border-radius: calc(var(--pagination-radius) * 1px);
-    transition: color var(--hover-transition-duration) var(--hover-transition-timing),
-      opacity var(--hover-transition-duration) var(--hover-transition-timing);
-  }
-
-  .pagination__link:focus-visible {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
-  }
-
-  .pagination__link--current {
-    color: var(--color-background);
-    font-weight: var(--font-weight-medium);
-    cursor: default;
-  }
-
-  .pagination__link--gap {
-    cursor: default;
-    pointer-events: none;
-  }
-
-  .pagination__link--arrow {
     display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
-  .pagination__link--disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
+  /* Prev and Next take equal shares of the spare width, so the numbers sit
+     on the centre of the page whatever the two words measure. */
+  .pagination__item:first-child,
+  .pagination__item:last-child {
+    flex: 1;
+  }
+
+  .pagination__item:last-child {
+    justify-content: flex-end;
+  }
+
+  /* The current page wears the hover block all the time, like the current
+     page in the header. */
+  .pagination__link--current {
+    background-color: var(--color-foreground);
+    box-shadow: 0 0 0 0.08em var(--color-foreground);
+    color: var(--color-background);
+    cursor: default;
+  }
+
+  /* Prev on the first page, Next on the last, and the … between numbers. */
+  .pagination__link--disabled,
+  .pagination__link--gap {
+    color: var(--color-sand);
+    cursor: default;
     pointer-events: none;
-  }
-
-  .pagination__link svg {
-    width: 0.5rem;
-    height: 0.75rem;
-    flex-shrink: 0;
-  }
-
-  /* Chevrons point toward reading direction, so they flip in RTL. */
-  [dir='rtl'] .pagination__link--arrow svg {
-    transform: scaleX(-1);
   }
 
   .pagination__item--mobile-only {
     display: none;
   }
 
-  /* Fallback for browsers without anchor positioning support */
-  @supports not (anchor-name: --pagination-active) {
-    .pagination__link:not(.pagination__link--gap)::before {
-      content: '';
-      position: absolute;
-      inset: var(--pagination-inset);
-      border-radius: calc(var(--pagination-radius) * 1px);
-      background: rgb(var(--color-foreground-rgb) / var(--opacity-10));
-      z-index: -1;
-      opacity: 0;
-      transition: background var(--hover-transition-duration) var(--hover-transition-timing),
-        opacity var(--hover-transition-duration) var(--hover-transition-timing);
-    }
-
-    .pagination__link[aria-current='page']::before {
-      background: var(--color-foreground);
-      opacity: 1;
-    }
-
-    .pagination__link:hover:not([aria-current='page'], .pagination__link--gap, .pagination__link--disabled)::before {
-      opacity: 1;
-    }
-  }
-
-  /* Modern approach with anchor positioning */
-  @supports (anchor-name: --pagination-active) {
-    .pagination__list::before {
-      content: '';
-      z-index: -1;
-      position: absolute;
-      width: calc(var(--pagination-size) - (2 * var(--pagination-inset)));
-      aspect-ratio: 1;
-      pointer-events: none;
-      opacity: 0;
-      border-radius: calc(var(--pagination-radius) * 1px);
-      background: rgb(var(--color-foreground-rgb) / var(--opacity-10));
-      transition: inset-inline-start var(--hover-transition-duration) var(--hover-transition-timing),
-        top var(--hover-transition-duration) var(--hover-transition-timing);
-    }
-
-    /* Hide hover indicator on touch devices */
-    @media (hover: none) and (pointer: coarse) {
-      .pagination__list::before {
-        content: unset;
-      }
-    }
-
-    .pagination__list:has(
-        .pagination__link:is(:hover, :focus-visible):not(.pagination__link--gap, .pagination__link--disabled)
-      )::before {
-      opacity: 1;
-    }
-
-    /* Style current page directly */
-    .pagination__link[aria-current='page']::before {
-      content: '';
-      position: absolute;
-      inset: var(--pagination-inset);
-      border-radius: calc(var(--pagination-radius) * 1px);
-      background: var(--color-foreground);
-      z-index: -1;
-    }
-
-    .pagination__list
-      .pagination__item:has(
-        .pagination__link:is(:hover, :focus-visible):not(.pagination__link--gap, .pagination__link--disabled)
-      ) {
-      anchor-name: --pagination-hover;
-    }
-
-    /* Position hover indicator using anchor */
-    .pagination__list::before {
-      position-anchor: --pagination-hover;
-      inset-inline-start: calc(anchor(start) + var(--pagination-inset));
-      top: calc(anchor(top) + var(--pagination-inset));
-    }
-
-    .pagination__item:has(+ .pagination__item--gap) .pagination__link::after,
-    .pagination__item--gap + .pagination__item .pagination__link::after {
-      position: absolute;
-      content: '';
-      pointer-events: auto;
-    }
-
-    .pagination__item:has(+ .pagination__item--gap) .pagination__link::after {
-      inset: 0 -50% 0 100%;
-    }
-
-    .pagination__item--gap + .pagination__item .pagination__link::after {
-      inset: 0 100% 0 -50%;
-    }
-  }
-
   @media screen and (max-width: 749px) {
-    .pagination {
-      --pagination-size: 44px;
-      --pagination-inset: 5px;
-
-      padding: var(--padding-lg) var(--padding-sm);
-    }
-
-    .pagination__link {
-      font-size: var(--font-size--sm);
-    }
-
     .pagination__item--mobile-hide {
       display: none;
     }
 
     .pagination__item--mobile-only {
-      display: grid;
-    }
-
-    .pagination__item:has(.pagination__link--gap) {
-      width: calc(var(--pagination-size) * 0.5);
+      display: flex;
     }
   }
 {% endstylesheet %}

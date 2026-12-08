@@ -219,7 +219,7 @@
     "page_placeholder_content": "Select a page to display its content.",
     "pagination": {
       "nav_label": "Pagination",
-      "previous": "Previous",
+      "previous": "Prev",
       "next": "Next",
       "page": "Page {{ page }}"
     },
