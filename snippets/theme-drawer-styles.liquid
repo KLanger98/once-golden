@@ -11,6 +11,12 @@
 {% enddoc %}
 
 {% stylesheet %}
+  /* How far the page behind an open drawer is blurred. A soft blur with no
+     wash over it, as in the cart design: the page stays recognisable. */
+  :root {
+    --theme-drawer-blur: 5px;
+  }
+
   theme-drawer {
     display: contents;
   }
@@ -87,9 +93,9 @@
 
   /* Narrow screens: the modal drawer's own backdrop blurs the page. */
   .theme-drawer__dialog::backdrop {
-    background: rgb(var(--color-background-rgb) / 0.6);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
+    background: none;
+    -webkit-backdrop-filter: blur(var(--theme-drawer-blur));
+    backdrop-filter: blur(var(--theme-drawer-blur));
   }
 
   /* Wide screens: the drawer is not modal and has no backdrop, so this layer
@@ -99,9 +105,9 @@
     position: fixed;
     inset: 0;
     z-index: calc(var(--layer-temporary) - 1);
-    background: rgb(var(--color-background-rgb) / 0.6);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
+    background: none;
+    -webkit-backdrop-filter: blur(var(--theme-drawer-blur));
+    backdrop-filter: blur(var(--theme-drawer-blur));
     opacity: 0;
     visibility: hidden;
     cursor: pointer;

@@ -3,6 +3,7 @@
 
   @param {string} [accelerated_checkout_buttons_layout] - { 'vertical' } Forced layout of the additional checkout buttons, instead of relying on platform's layout.
   @param {string} [section_id] - The section ID for cart discount component.
+  @param {string} [context] - Pass `'drawer'` inside the cart drawer: the total is labelled "Subtotal (item count)" and the checkout button takes the pink button look.
 {%- enddoc -%}
 
 {% render 'text-component-shimmer-styles' %}
@@ -227,7 +228,13 @@
       class="cart-totals__item cart-totals__total"
       role="status"
     >
-      <span class="cart-totals__total-label cart-primary-typography">{{ 'content.cart_estimated_total' | t }}</span>
+      <span class="cart-totals__total-label cart-primary-typography">
+        {%- if context == 'drawer' -%}
+          {{ 'content.cart_subtotal' | t }} ({{ cart.item_count }})
+        {%- else -%}
+          {{ 'content.cart_estimated_total' | t }}
+        {%- endif -%}
+      </span>
       <text-component
         ref="cartTotal"
         value="{{ total_price | strip_html }}"
@@ -256,7 +263,7 @@
   <button
     type="submit"
     id="checkout"
-    class="cart__checkout-button button"
+    class="cart__checkout-button button{% if context == 'drawer' %} pink-button{% endif %}"
     name="checkout"
     {% if cart == empty %}
       disabled

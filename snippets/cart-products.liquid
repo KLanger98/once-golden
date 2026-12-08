@@ -58,16 +58,28 @@
   "
 >
   {% if cart.empty? or force_empty %}
-    {%- if shop.customer_accounts_enabled and customer == null -%}
+    {%- liquid
+      assign continue_label = 'actions.continue_shopping' | t
+      assign continue_url = settings.empty_cart_button_link | default: routes.all_products_collection_url
+    -%}
+
+    {%- if context == 'drawer' -%}
+      {%- comment -%} Drawer: two short lines and the button, from the Cart theme settings. {%- endcomment -%}
+      <p class="cart-items__empty-text">
+        {%- if settings.empty_cart_line_1 != blank -%}
+          <span>{{ settings.empty_cart_line_1 | escape }}</span>
+        {%- endif -%}
+        {%- if settings.empty_cart_line_2 != blank -%}
+          <span>{{ settings.empty_cart_line_2 | escape }}</span>
+        {%- endif -%}
+      </p>
+      {%- assign continue_label = settings.empty_cart_button_label | default: continue_label -%}
+    {%- elsif shop.customer_accounts_enabled and customer == null -%}
       <p>
         {{ 'actions.log_in_html' | t: link: routes.account_login_url }}
       </p>
     {%- endif -%}
 
-    {%- liquid
-      assign continue_label = 'actions.continue_shopping' | t
-      assign continue_url = settings.empty_cart_button_link | default: routes.all_products_collection_url
-    -%}
     {% render 'pink-button', label: continue_label, url: continue_url, class: 'cart-items__empty-button' %}
   {%- else -%}
     <span
@@ -368,7 +380,11 @@
                         hidden
                       {% endif %}
                     >
-                      {{- 'icon-delete.svg' | inline_asset_content -}}
+                      {%- if context == 'drawer' -%}
+                        {{- 'icon-cart-bin.svg' | inline_asset_content -}}
+                      {%- else -%}
+                        {{- 'icon-delete.svg' | inline_asset_content -}}
+                      {%- endif -%}
                       <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
                     </button>
                   </div>
@@ -472,7 +488,7 @@
 
   /* Empty cart type. The cart page mirrors the "page not found" message
      (sections/main-404.liquid): display-size heading, 24px bold line, pink
-     button. The drawer is narrow, so it steps down to 24px and 14px. */
+     button. The drawer has its own, smaller empty state further down. */
   .cart-page--empty .cart-title h1 {
     font-family: var(--font-stack-heading);
     font-size: clamp(2rem, 9.5vw, var(--type-size-display-mobile));
@@ -485,8 +501,7 @@
     }
   }
 
-  .cart-page--empty .cart-items__wrapper > p,
-  .cart-drawer--empty .theme-drawer__title {
+  .cart-page--empty .cart-items__wrapper > p {
     margin: 0;
     font-family: var(--font-stack-areal);
     font-size: 1.5rem;
@@ -504,12 +519,31 @@
     margin-block-start: 40px;
   }
 
-  .cart-items__wrapper--drawer-empty > p {
-    margin: 10px 0 0;
+  /* Empty drawer: 14px bold lines, 20px above a button that spans the
+     drawer less its 20px margins (320px at the design's 360px). */
+  .cart-items__wrapper--drawer-empty {
+    gap: 20px;
+    width: 100%;
+    padding-inline: 20px;
+  }
+
+  .cart-items__empty-text {
+    margin: 0;
+    color: #2b2b2b;
     font-family: var(--font-stack-areal);
     font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.2;
+  }
+
+  .cart-items__empty-text > span {
+    display: block;
+  }
+
+  .cart-items__wrapper--drawer-empty .cart-items__empty-button {
+    width: 100%;
+    margin: 0;
+    text-transform: uppercase;
   }
 
   .cart-items__table {

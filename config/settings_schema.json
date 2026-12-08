@@ -1641,6 +1641,24 @@
         "default": "/collections/all"
       },
       {
+        "type": "text",
+        "id": "empty_cart_line_1",
+        "label": "Empty cart drawer: first line",
+        "default": "Nothing in here yet."
+      },
+      {
+        "type": "text",
+        "id": "empty_cart_line_2",
+        "label": "Empty cart drawer: second line",
+        "default": "Good thing we’re always open."
+      },
+      {
+        "type": "text",
+        "id": "empty_cart_button_label",
+        "label": "Empty cart drawer: button label",
+        "default": "Fill it up"
+      },
+      {
         "type": "header",
         "content": "t:content.product_media"
       },

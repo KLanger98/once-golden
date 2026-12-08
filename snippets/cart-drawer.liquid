@@ -27,13 +27,6 @@
       class="cart-drawer__content"
       aria-label="{{ 'accessibility.cart' | t }}"
     >
-      <h2
-        class="theme-drawer__title h4"
-        id="cart-drawer-heading"
-      >
-        {{ 'content.your_cart_is_empty' | t }}
-      </h2>
-
       <div class="cart-drawer__items">
         {% render 'cart-products', force_empty: true, context: 'drawer' %}
       </div>
@@ -47,7 +40,7 @@
     <dialog
       ref="panel"
       class="theme-drawer__dialog color-custom-drawer"
-      aria-labelledby="cart-drawer-heading"
+      aria-labelledby="cart-drawer-title"
       cart-summary-sticky="true"
     >
       <cart-drawer-component
@@ -63,41 +56,30 @@
           class="cart-drawer__inner{% if cart.empty? %} cart-drawer--empty{% endif %}"
           data-hydration-key="cart-drawer-inner"
         >
-          {%- if cart.empty? -%}
-            <div class="theme-drawer__header">
-              <button
-                on:click="#cart-drawer/close"
-                class="text-button theme-drawer__close cart-drawer__close-button--empty"
-                type="button"
-              >
-                {{- 'actions.close' | t -}}
-              </button>
-            </div>
-          {%- else -%}
-            {% capture cart_badge_html %}
-              <span
-                class="theme-drawer__badge{% if cart.item_count == 0 %} visually-hidden{% endif %}"
-                aria-hidden="true"
-                {% if cart.item_count <= 99 %}
-                  data-maintain-ratio
-                {% endif %}
-              >
-                {{- cart.item_count -}}
-              </span>
-              {% if cart.item_count > 0 %}
-                <span class="visually-hidden">
-                  {{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}
-                </span>
-              {% endif %}
-            {% endcapture %}
-            {% assign cart_drawer_title = 'content.cart_title' | t %}
-            {% render 'theme-drawer-header',
-              title: cart_drawer_title,
-              drawer_id: 'cart-drawer',
-              heading_id: 'cart-drawer-heading',
-              title_append: cart_badge_html
-            %}
-          {%- endif -%}
+          {%- comment -%}
+            One title bar for the full and the empty cart: a charcoal strip
+            with CART and the close cross. It sits outside the cart items
+            component, so it stays put when the last item is removed. The id
+            is deliberately not cart-drawer-heading, which
+            component-cart-items.js deletes when the cart empties.
+          {%- endcomment -%}
+          <div class="theme-drawer__header cart-drawer__header">
+            <h2
+              class="cart-drawer__title"
+              id="cart-drawer-title"
+            >
+              {{ 'content.cart_title' | t }}
+            </h2>
+
+            <button
+              on:click="#cart-drawer/close"
+              class="button-unstyled theme-drawer__close cart-drawer__close"
+              type="button"
+              aria-label="{{ 'actions.close' | t }}"
+            >
+              {{ 'icon-cart-close.svg' | inline_asset_content }}
+            </button>
+          </div>
 
           {% capture cart_items_children %}
             {%- if cart.empty? -%}
@@ -112,7 +94,7 @@
                 </scroll-hint>
 
                 <div class="cart-drawer__summary">
-                  {% render 'cart-summary', section_id: 'cart-drawer-section' %}
+                  {% render 'cart-summary', section_id: 'cart-drawer-section', context: 'drawer' %}
                 </div>
               </scroll-hint>
             {%- endif -%}
@@ -126,6 +108,33 @@
       </cart-drawer-component>
     </dialog>
   </theme-drawer>
+
+  {%- comment -%}
+    The empty cart's button ("Fill it up") closes the drawer as it goes. When
+    it points at the page already open there is nothing to load, so it only
+    closes. Listens on the document because the cart scripts swap the drawer's
+    contents; the flag stops a second listener when this snippet is rendered
+    again.
+  {%- endcomment -%}
+  <script>
+    (function () {
+      if (window.cartDrawerEmptyButtonBound) return;
+      window.cartDrawerEmptyButtonBound = true;
+
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest('#cart-drawer a.cart-items__empty-button');
+        if (!(link instanceof HTMLAnchorElement)) return;
+
+        const drawer = /** @type {any} */ (document.getElementById('cart-drawer'));
+        const samePage = link.pathname === location.pathname && link.search === location.search;
+        const plainClick = !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+
+        if (samePage && plainClick) event.preventDefault();
+        if (plainClick) drawer?.close?.();
+      });
+    })();
+  </script>
 
   {% if render_wrapper %}
     </div>
@@ -168,29 +177,200 @@
     overflow-y: auto;
   }
 
+  /* --- Line items (drawer) ---
+     A 100 x 123px image, then the title and unit price at the top of the row
+     and the quantity at the bottom, with the bin in the top right corner.
+     Rows sit 15px apart with no dividers. */
   .cart-drawer__items .cart-items__table-row {
-    padding-bottom: var(--gap-xl);
-    border-bottom: var(--style-border-width) solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
-    margin-bottom: var(--gap-xl);
-  }
-
-  .cart-drawer__items .cart-items__table-row:has(+ .cart-items__nested-line) {
-    border-bottom: none;
-    margin-bottom: 0;
+    position: relative;
+    grid-template-columns: 100px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas:
+      'media details'
+      'media variants'
+      'media unit_price'
+      'media quantity'
+      'media error';
+    column-gap: 15px;
+    min-height: 123px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    margin-bottom: 15px;
+    color: #2b2b2b;
   }
 
   .cart-drawer__items .cart-items__table-row:last-child {
-    border-bottom: none;
-    padding-block-end: 0;
     margin-block-end: 0;
   }
 
-  .cart-drawer__close-button--empty {
-    margin-inline-start: auto;
+  .cart-drawer__items .cart-items__media-container {
+    aspect-ratio: 99.73 / 123;
+    background-color: rgb(139 139 139 / 0.2);
   }
 
+  .cart-drawer__items .cart-items__media-image {
+    height: 100%;
+  }
+
+  /* One type style for everything in the row: 14px bold. */
+  .cart-drawer__items .cart-items__details,
+  .cart-drawer__items .cart-items__details *,
+  .cart-drawer__items .cart-items__unit-price-wrapper,
+  .cart-drawer__items .cart-items__price {
+    margin-block-start: 0;
+    color: #2b2b2b;
+    font-family: var(--font-stack-areal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  /* Keeps the title clear of the bin. */
+  .cart-drawer__items .cart-items__product-info {
+    padding-inline-end: 30px;
+  }
+
+  /* The row shows the unit price under the title, so the line total on the
+     right is dropped. Rows with a unit price measurement (per litre, etc.)
+     keep theirs, under the title. */
+  .cart-drawer__items .cart-items__table-row--full-width-variants .cart-items__price {
+    display: none;
+  }
+
+  .cart-drawer__items .cart-items__price {
+    grid-area: unit_price;
+    min-width: 0;
+    text-align: start;
+  }
+
+  .cart-drawer__items .cart-items__quantity {
+    align-self: end;
+    margin-block-start: 15px;
+  }
+
+  /* Quantity: bare − 1 + with 15px between, no box. The padding (pulled back
+     by the margin) keeps the tap targets generous. */
+  .cart-drawer__items .cart-items .quantity-selector {
+    flex: none;
+    gap: 15px;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .cart-drawer__items .cart-items .quantity-selector button {
+    width: auto;
+    height: auto;
+    margin: -12px;
+    padding: 12px;
+    color: inherit;
+  }
+
+  .cart-drawer__items .cart-items .quantity-selector :is(.svg-wrapper, svg) {
+    --icon-stroke-width: 1.5px;
+
+    display: block;
+    width: 9px;
+    height: 9px;
+  }
+
+  .cart-drawer__items .cart-items .quantity-selector input[type='number'] {
+    width: 2ch;
+    min-width: 0;
+    padding: 0;
+    color: inherit;
+    font-family: var(--font-stack-areal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    field-sizing: content;
+  }
+
+  /* Bin: the design's pale icon in the row's top right corner, darkening on
+     hover. The svg draws half a pixel outside its 10.7 x 15px slot. */
+  .cart-drawer__items .cart-items__remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    margin: -15.5px;
+    padding: 15px;
+  }
+
+  .cart-drawer__items .cart-items__remove path {
+    transition: stroke var(--animation-speed) var(--animation-easing);
+  }
+
+  .cart-drawer__items .cart-items__remove:is(:hover, :focus-visible) path {
+    stroke: #2b2b2b;
+  }
+
+  /* 360px wide in the design; theme drawers are 400px by default. */
+  #cart-drawer .theme-drawer__dialog {
+    --theme-drawer-width: 360px;
+
+    border: 0;
+
+    /* Phones: the cart takes the whole screen. */
+    @media screen and (max-width: 749px) {
+      --theme-drawer-width: 100vw;
+    }
+  }
+
+  /* Title bar: charcoal strip, small white CART, 14px cross. */
+  .cart-drawer__header {
+    align-items: center;
+    padding: 20px;
+    background-color: #2b2b2b;
+    color: var(--color-white);
+  }
+
+  /* The header prefix outranks Horizon's heading colour. */
+  .cart-drawer__header .cart-drawer__title {
+    margin: 0;
+    color: var(--color-white);
+    font-family: var(--font-stack-areal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  /* Keeps the first line item clear of the title bar. */
+  .cart-drawer__inner:not(.cart-drawer--empty) .cart-drawer__items {
+    padding-block: 15px 20px;
+  }
+
+  /* The cross is 14px; the padding (pulled back by the margin) gives it a
+     comfortable target without moving it. */
+  .cart-drawer__close {
+    display: flex;
+    margin: -15px;
+    padding: 15px;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .cart-drawer__close > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .cart-drawer__close:is(:hover, :focus-visible) {
+    opacity: 0.6;
+  }
+
+  /* --- Summary (drawer) ---
+     "Subtotal (count)" against the amount, then the pink checkout button,
+     20px apart and 20px in from every edge. */
   .cart-drawer__summary {
-    --cart-drawer-summary-padding: var(--padding-lg);
+    --cart-drawer-summary-padding: 20px;
 
     position: sticky;
     bottom: 0;
@@ -198,16 +378,45 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--gap-xl);
+    gap: 20px;
     padding: var(--cart-drawer-summary-padding);
     margin-top: auto;
     background-color: var(--color-background);
     /* stylelint-disable-next-line color-named */
     mask-image: linear-gradient(to bottom, transparent, black var(--cart-drawer-summary-padding));
+  }
 
-    @media screen and (min-width: 750px) {
-      --cart-drawer-summary-padding: var(--padding-2xl);
-    }
+  /* The doubled class outranks the dividers cart-summary draws above it. */
+  .cart-drawer__summary .cart-totals.cart-totals {
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cart-drawer__summary .cart-totals__total,
+  .cart-drawer__summary .cart-totals__total-label,
+  .cart-drawer__summary .cart-totals__total-value {
+    color: var(--color-ink);
+    font-family: var(--font-stack-areal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* The design's summary is the subtotal and the checkout button only. The
+     discount field, instalments, tax note and express checkout buttons stay
+     in the markup (the cart scripts expect them) but are not shown here;
+     they are all still on the cart page and at checkout. */
+  .cart-drawer__summary :is(.cart-actions, .cart-totals__installments, .cart-totals__tax-note, .additional-checkout-buttons) {
+    display: none;
+  }
+
+  /* The extra class outranks the pink button's own fit-content width. */
+  .cart-drawer__summary .cart__ctas .cart__checkout-button {
+    width: 100%;
+    height: 57px;
+    padding: 20px 10px;
   }
 
   .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
@@ -256,6 +465,19 @@
 
   cart-drawer-component:not(:has(.cart-form)) .cart-drawer__items {
     padding-inline: 0;
+  }
+
+  /* Full width, so the empty state's button can span the drawer. */
+  .cart-drawer--empty .cart-drawer__items,
+  cart-drawer-component:not(:has(.cart-form)) .cart-drawer__items {
+    width: 100%;
+  }
+
+  /* The design centres the empty message on the whole drawer, title bar
+     included, so the space below it is padded by the bar's height. */
+  .cart-drawer--empty .cart-drawer__content,
+  cart-drawer-component:not(:has(.cart-form)) .cart-drawer__content {
+    padding-block-end: 57px;
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
