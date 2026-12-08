@@ -2,9 +2,9 @@
   Once Golden product card for collection listings.
 
   A 4:5 image tile on a sand background with Brand / Product / Price beneath.
-  On hover the tile's background swaps to the "Hover background" theme setting
-  (or the product's custom.background metafield) and the product shot blurs
-  slightly. The shot is multiplied onto the background so light studio
+  On hover the tile's background swaps to the "Hover video" or "Hover
+  background" theme setting (or the product's custom.background metafield)
+  and the product shot blurs slightly. The shot is multiplied onto the background so light studio
   backdrops drop out and the hover image shows through.
 
   The badge is snippets/product-badge.liquid, shared with the product page.
@@ -17,10 +17,21 @@
 {%- enddoc -%}
 
 {%- liquid
+  comment
+    The hover video (settings.product_card_hover_video) is not output per
+    card. A card only carries its still frame and a data-hover-video flag;
+    snippets/listing-card-hover-video.liquid holds the one player.
+  endcomment
   assign hover_image = settings.product_card_hover_image
+  assign has_hover_video = false
+  if settings.product_card_hover_video != blank
+    assign hover_image = settings.product_card_hover_video.preview_image
+    assign has_hover_video = true
+  endif
   assign product_background = product.metafields.custom.background.value
   if product_background.media_type == 'image'
     assign hover_image = product_background
+    assign has_hover_video = false
   endif
 
   assign image = product.featured_image
@@ -38,6 +49,9 @@
 <a
   href="{{ product.url }}"
   class="listing-card{% if hover_image != blank %} listing-card--has-hover{% endif %}"
+  {% if has_hover_video %}
+    data-hover-video
+  {% endif %}
 >
   <div class="listing-card__media">
     {%- if hover_image != blank -%}

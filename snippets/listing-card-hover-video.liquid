@@ -1,0 +1,51 @@
+{%- doc -%}
+  The one shared player for the product card hover video.
+
+  Rendered once per page from layout/theme.liquid. Cards don't contain a
+  <video> of their own: assets/listing-card-hover-video.js clones this
+  template into a card while it is hovered (or revealed on scroll) and takes
+  it back afterwards. Every clone points at the same URL, so the file is
+  downloaded once and served from the browser cache after that.
+
+  Outputs nothing when the "Hover video" theme setting is empty.
+{%- enddoc -%}
+
+{%- liquid
+  assign video = settings.product_card_hover_video
+  assign source = null
+  if video != blank
+    comment
+      Shopify transcodes an upload to several sizes. Cards are small, so take
+      the smallest MP4 that is at least 480px tall.
+    endcomment
+    assign mp4_sources = video.sources | where: 'format', 'mp4' | sort: 'height'
+    for mp4 in mp4_sources
+      assign source = mp4
+      if mp4.height >= 480
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if source -%}
+  <template id="ListingCardHoverVideo">
+    <video
+      class="listing-card__hover listing-card__hover-video"
+      src="{{ source.url }}"
+      muted
+      loop
+      playsinline
+      disablepictureinpicture
+      preload="none"
+      aria-hidden="true"
+      tabindex="-1"
+    ></video>
+  </template>
+
+  <script
+    type="module"
+    src="{{ 'listing-card-hover-video.js' | asset_url }}"
+    fetchpriority="low"
+  ></script>
+{%- endif -%}

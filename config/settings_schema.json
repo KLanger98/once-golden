@@ -1187,6 +1187,12 @@
         "info": "Image or GIF that fills the card behind the product on hover. A product's \"background\" metafield (custom.background) overrides it. Works best with transparent or light-background product shots."
       },
       {
+        "type": "video",
+        "id": "product_card_hover_video",
+        "label": "Hover video",
+        "info": "Plays behind the product on hover instead of the hover background. Keep it short (a 5–10 second loop) and silent. One player is shared between all cards, so the file downloads once."
+      },
+      {
         "type": "text",
         "id": "product_card_limited_badge",
         "label": "Limited badge label",

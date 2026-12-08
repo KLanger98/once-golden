@@ -176,6 +176,7 @@
     {% endif %}
 
     {% comment %} Dev-only grid overlay — Cmd/Ctrl + G. Inert on the live theme. {% endcomment %}
+    {% render 'listing-card-hover-video' %}
     {% render 'grid-overlay' %}
     <script src="{{ 'grid-helper.js' | asset_url }}" type="module"></script>
   </body>

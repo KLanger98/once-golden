@@ -13,6 +13,18 @@ const PICKED = 'data-scroll-reveal';
 const REVEALED = 'is-revealed';
 const ROWS_PER_BAND = 2;
 
+/**
+ * Sets a card's revealed state and announces it, so the shared hover video
+ * (assets/listing-card-hover-video.js) can follow along.
+ * @param {Element} card
+ * @param {boolean} revealed
+ */
+function setRevealed(card, revealed) {
+  if (card.classList.contains(REVEALED) === revealed) return;
+  card.classList.toggle(REVEALED, revealed);
+  card.dispatchEvent(new CustomEvent('listing-card:reveal', { bubbles: true, detail: { revealed } }));
+}
+
 /** Picked cards currently in the middle of the viewport. */
 const inView = new Set();
 
@@ -30,7 +42,7 @@ const observer = new IntersectionObserver(
     for (const entry of entries) {
       if (entry.isIntersecting) inView.add(entry.target);
       else inView.delete(entry.target);
-      entry.target.classList.toggle(REVEALED, isScrolling && entry.isIntersecting);
+      setRevealed(entry.target, isScrolling && entry.isIntersecting);
     }
   },
   { rootMargin: '-30% 0px -30% 0px' }
@@ -43,13 +55,13 @@ document.addEventListener(
   () => {
     if (!isScrolling) {
       isScrolling = true;
-      inView.forEach((card) => card.classList.add(REVEALED));
+      inView.forEach((card) => setRevealed(card, true));
     }
 
     clearTimeout(stopTimer);
     stopTimer = setTimeout(() => {
       isScrolling = false;
-      inView.forEach((card) => card.classList.remove(REVEALED));
+      inView.forEach((card) => setRevealed(card, false));
     }, STOP_DELAY);
   },
   { capture: true, passive: true }
@@ -63,7 +75,7 @@ function unpick(card) {
   observer.unobserve(card);
   inView.delete(card);
   card.removeAttribute(PICKED);
-  card.classList.remove(REVEALED);
+  setRevealed(card, false);
 }
 
 /** @param {HTMLElement} grid */
