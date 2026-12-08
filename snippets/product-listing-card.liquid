@@ -3,9 +3,9 @@
 
   A 4:5 image tile on a sand background with Brand / Product / Price beneath.
   On hover the tile's background swaps to the "Hover video" or "Hover
-  background" theme setting (or the product's custom.background metafield)
-  and the product shot blurs slightly. The shot is multiplied onto the background so light studio
-  backdrops drop out and the hover image shows through.
+  background" theme setting (or the product's custom.background metafield).
+  The product shot itself does not change: it stays sharp and solid on top,
+  so it needs a transparent background.
 
   The badge is snippets/product-badge.liquid, shared with the product page.
 
@@ -144,22 +144,12 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    transition: filter var(--animation-speed, 0.2s) var(--animation-easing, ease);
-  }
-
-  .listing-card--has-hover .listing-card__image {
-    mix-blend-mode: multiply;
   }
 
   @media (hover: hover) {
     .listing-card--has-hover:hover .listing-card__hover,
     .listing-card--has-hover:focus-visible .listing-card__hover {
       opacity: 1;
-    }
-
-    .listing-card--has-hover:hover .listing-card__image,
-    .listing-card--has-hover:focus-visible .listing-card__image {
-      filter: blur(2px);
     }
   }
 
@@ -170,16 +160,12 @@
     opacity: 1;
   }
 
-  .listing-card--has-hover.is-revealed .listing-card__image {
-    filter: blur(2px);
-  }
-
   /* Scroll reveals snap in quickly and ease back out. */
-  .listing-card[data-scroll-reveal] :is(.listing-card__hover, .listing-card__image) {
+  .listing-card[data-scroll-reveal] .listing-card__hover {
     transition-duration: 0.4s;
   }
 
-  .listing-card[data-scroll-reveal].is-revealed :is(.listing-card__hover, .listing-card__image) {
+  .listing-card[data-scroll-reveal].is-revealed .listing-card__hover {
     transition-duration: 0.1s;
   }
 

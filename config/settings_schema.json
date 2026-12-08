@@ -1184,7 +1184,7 @@
         "type": "image_picker",
         "id": "product_card_hover_image",
         "label": "Hover background",
-        "info": "Image or GIF that fills the card behind the product on hover. A product's \"background\" metafield (custom.background) overrides it. Works best with transparent or light-background product shots."
+        "info": "Image or GIF that fills the card behind the product on hover. A product's \"background\" metafield (custom.background) overrides it. Needs product shots with a transparent background; the product sits on top at full strength."
       },
       {
         "type": "video",
